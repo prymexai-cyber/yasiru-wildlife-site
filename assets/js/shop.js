@@ -100,7 +100,7 @@
   const cover = (p) => (p.images && p.images[0]) || null;
   function fromPrice(p, cur) {
     const prices = (p.options || []).map((o) => o.finalPrice);
-    if (!prices.length) return '';
+    if (!prices.length) return 'Enquire';
     const low = Math.min(...prices);
     return `${prices.length > 1 ? 'From ' : ''}${money(low, cur)}`;
   }
@@ -200,7 +200,9 @@
           <h3>${esc(p.name)}</h3>
           ${p.description ? `<p class="yw-desc">${esc(p.description)}</p>` : ''}
           ${p.specs && p.specs.length ? `<dl class="yw-specs">${p.specs.map((s) => `<dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd>`).join('')}</dl>` : ''}
-          ${p.sold ? '<p class="yw-note">This photo is not for sale right now. Message us and we will help.</p>' : `
+          ${p.sold || !opts.length ? `<p class="yw-note">${p.sold ? 'This photo is not for sale right now.' : 'Prints, original files and licensing for this photograph are available on request.'}</p>
+          <a class="btn primary yw-block" target="_blank" rel="noopener" href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent(`Hello Yasiru, I'm interested in your photograph "${p.name}". Could you share print sizes, prices and the original file?`)}">Enquire on WhatsApp</a>
+          <a class="btn yw-block" href="mailto:ceo@yasirugunasinghe.space?subject=${encodeURIComponent('Photo enquiry: ' + p.name)}">Enquire by email</a>` : `
           <div class="yw-opts">${optHtml}</div>
           <div class="yw-qty-row" hidden><span>Quantity</span><div class="yw-qty"><button type="button" data-q="-1" aria-label="Less">−</button><input type="number" min="1" max="20" value="1" aria-label="Quantity"><button type="button" data-q="1" aria-label="More">+</button></div></div>
           <div class="yw-buy-actions"><button class="btn" type="button" data-add>Add to cart</button><button class="btn primary" type="button" data-now>Buy now</button></div>
@@ -208,7 +210,7 @@
         </div>
       </div>`);
     const panel = d.panel;
-    if (p.sold) return;
+    if (p.sold || !opts.length) return;
     const qtyRow = $('.yw-qty-row', panel);
     const qty = $('.yw-qty input', panel);
     const chosen = () => $('input[name=yw-opt]:checked', panel);
@@ -265,7 +267,7 @@
       <button type="button" class="yw-card-media protected" data-open="${esc(p.slug)}" aria-label="${esc(p.name)}">
         ${img ? `<img src="${esc(img.thumb)}" alt="${esc(p.name)}" loading="lazy" draggable="false">` : ''}
         ${p.sold ? '<span class="yw-badge">Not for sale</span>' : p.featured ? '<span class="yw-badge gold">Featured</span>' : ''}
-        <span class="yw-card-cta">View &amp; buy</span>
+        <span class="yw-card-cta">${(p.options || []).length ? 'View &amp; buy' : 'View &amp; enquire'}</span>
       </button>
       <div class="yw-card-body"><div><h3>${esc(p.name)}</h3><span class="yw-muted">${esc([p.category, (p.specs || []).find((s) => /location/i.test(s.label))?.value].filter(Boolean).join(' · '))}</span></div>
         <strong>${esc(fromPrice(p, cur))}</strong></div>
@@ -362,6 +364,28 @@
     if (els.length > 1 && !reduce) setInterval(() => show(idx + 1), 9000);
     const first = $('video', els[0]);
     if (first && !reduce) first.play().catch(() => {});
+  }
+
+  /* ---------- video banners on the other pages ---------- */
+  // Each page has its own built-in clip. Video banners added in Yash Wild Store take over, one per page.
+  const PAGES = ['about', 'what-we-do', 'contact', 'shop', 'checkout', 'account'];
+  async function renderPageVideo() {
+    const head = $('.hero-pagevideo[data-yw-video]');
+    if (!head || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let src = head.getAttribute('data-yw-video');
+    const cat = await catalog();
+    const vids = cat && cat.banners ? cat.banners.map((b) => b.media[0]).filter((m) => m && m.type === 'video') : [];
+    if (vids.length) {
+      const name = (location.pathname.split('/').pop() || '').replace('.html', '');
+      src = vids[Math.max(0, PAGES.indexOf(name)) % vids.length].src;
+    }
+    const stage = document.createElement('div');
+    stage.className = 'yw-hero-stage';
+    stage.innerHTML = `<div class="yw-slide"><video muted playsinline loop autoplay preload="auto" src="${esc(src)}"></video></div>`;
+    head.insertBefore(stage, head.firstChild);
+    const v = $('video', stage);
+    v.addEventListener('playing', () => stage.firstChild.classList.add('on'), { once: true });
+    v.play().catch(() => {});
   }
 
   /* ---------- login / signup ---------- */
@@ -688,7 +712,7 @@
     const section = box.closest('section');
     const cat = await catalog();
     if (!cat || !cat.products.length) { if (section) section.hidden = true; return; }
-    box.innerHTML = cat.products.filter((p) => !p.sold).slice(0, 6).map((p) => cardHtml(p, cat.site.currency)).join('');
+    box.innerHTML = cat.products.filter((p) => !p.sold).slice(0, parseInt(box.dataset.limit || '6', 10)).map((p) => cardHtml(p, cat.site.currency)).join('');
     wireCards(box);
   }
 
@@ -697,6 +721,7 @@
     buildHeader();
     interceptBuyButtons();
     renderHero();
+    renderPageVideo();
     renderLatest();
     if (page === 'shop') renderShop();
     if (page === 'checkout') renderCheckout();

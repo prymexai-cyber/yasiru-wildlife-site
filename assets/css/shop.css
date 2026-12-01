@@ -191,3 +191,10 @@ html.yw-lock{overflow:hidden;}
 .yw-checkout label.yw-opt input{width:auto;padding:0;margin-top:3px;}
 .yw-checkout label.yw-check{flex-direction:row;gap:10px;font-family:var(--body);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink);line-height:1.5;}
 @media (max-height:780px){.yw-hero-scroll{display:none;}}
+
+/* video behind the page banners */
+.hero-pagevideo{overflow:hidden;}
+.hero-pagevideo .yw-hero-stage{z-index:0;}
+.hero-pagevideo::before{z-index:1;}
+.hero-pagevideo .hero-content{position:relative;z-index:2;}
+.yw-buy-info .btn.yw-block{display:flex;}
