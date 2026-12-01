@@ -190,3 +190,4 @@ html.yw-lock{overflow:hidden;}
 .yw-checkout label.yw-opt{flex-direction:row;gap:12px;font-family:var(--body);font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink);}
 .yw-checkout label.yw-opt input{width:auto;padding:0;margin-top:3px;}
 .yw-checkout label.yw-check{flex-direction:row;gap:10px;font-family:var(--body);font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink);line-height:1.5;}
+@media (max-height:780px){.yw-hero-scroll{display:none;}}
