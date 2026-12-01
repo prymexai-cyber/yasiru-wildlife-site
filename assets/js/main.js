@@ -328,3 +328,42 @@
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   update();
 })();
+
+/* Home banner: cross-fade between photographs */
+(function () {
+  const box = document.querySelector('[data-hhero]');
+  if (!box) return;
+  const imgs = [...box.querySelectorAll('img')];
+  const cap = box.querySelector('[data-hhero-cap]');
+  const dots = [...box.querySelectorAll('.hhero-dots i')];
+  if (imgs.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let i = 0;
+  setInterval(() => {
+    imgs[i].classList.remove('on'); dots[i] && dots[i].classList.remove('on');
+    i = (i + 1) % imgs.length;
+    imgs[i].classList.add('on'); dots[i] && dots[i].classList.add('on');
+    if (cap) cap.innerHTML = imgs[i].dataset.cap || '';
+  }, 6000);
+})();
+
+/* Nature video: pause and play */
+(function () {
+  const v = document.querySelector('[data-motion]');
+  const b = document.querySelector('[data-motion-btn]');
+  if (!v || !b) return;
+  const PAUSE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+  const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); b.innerHTML = PLAY; b.setAttribute('aria-label', 'Play the video'); }
+  b.addEventListener('click', () => {
+    if (v.paused) { v.play(); b.innerHTML = PAUSE; b.setAttribute('aria-label', 'Pause the video'); }
+    else { v.pause(); b.innerHTML = PLAY; b.setAttribute('aria-label', 'Play the video'); }
+  });
+})();
+
+/* Navigation: a little more solid once the page scrolls */
+(function () {
+  const bar = document.querySelector('.navbar');
+  if (!bar) return;
+  const on = () => bar.classList.toggle('scrolled', scrollY > 24);
+  addEventListener('scroll', on, { passive: true }); on();
+})();
