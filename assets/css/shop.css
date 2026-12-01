@@ -216,3 +216,8 @@ html.yw-lock{overflow:hidden;}
 .yw-txform label{display:flex;flex-direction:column;gap:4px;font-size:14px;text-transform:none;letter-spacing:0;}
 .yw-txform input,.yw-txform select{font:inherit;padding:10px 12px;border:1px solid #d9d5cc;border-radius:10px;background:#fff;color:#111;}
 @media (max-width:520px){.yw-wallet{flex-direction:column;align-items:center;text-align:center}.yw-addr{justify-content:center}}
+/* Product popup on wide screens: the photo stays in view and centred while the details scroll */
+@media (min-width:821px){
+  .yw-buy-media{position:sticky;top:0;align-self:start;height:calc(100dvh - 32px);}
+  .yw-buy-media img{width:100%;height:100%;max-height:none;object-fit:contain;}
+}
