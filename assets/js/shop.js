@@ -48,6 +48,7 @@
     payment_unavailable: 'That payment method is not available right now.',
     crypto_failed: 'The crypto payment page could not open. Try again in a minute, or choose another payment method.',
     not_paid: 'This download unlocks after payment.',
+    file_preparing: 'Your file is being prepared. We will email it to you shortly.',
     download_limit: 'You have used all downloads for this photo. Contact us and we will help.',
     login_required: 'Please log in again.',
     order_not_found: 'We could not find that order. Check the number and the email or phone.',
@@ -99,7 +100,7 @@
   const findByTitle = (cat, title) => cat && cat.products.find((p) => norm(p.name) === norm(title));
   const cover = (p) => (p.images && p.images[0]) || null;
   function fromPrice(p, cur) {
-    const prices = (p.options || []).map((o) => o.finalPrice);
+    const prices = (p.options || []).filter((o) => o.available !== false).map((o) => o.finalPrice);
     if (!prices.length) return 'Enquire';
     const low = Math.min(...prices);
     return `${prices.length > 1 ? 'From ' : ''}${money(low, cur)}`;
@@ -129,7 +130,7 @@
     const lines = [];
     for (const it of items) {
       const p = findProduct(cat, it.slug);
-      const o = p && !p.sold && (p.options || []).find((x) => x.id === it.option);
+      const o = p && !p.sold && (p.options || []).find((x) => x.id === it.option && x.available !== false);
       if (!o) continue;
       lines.push({ ...it, qty: o.kind === 'digital' ? 1 : it.qty, product: p, opt: o, total: o.finalPrice * (o.kind === 'digital' ? 1 : it.qty) });
     }
@@ -188,10 +189,12 @@
     if (!p) return;
     const cur = cat.site.currency;
     const img = cover(p);
-    const opts = p.options || [];
+    const opts = (p.options || []).filter((o) => o.available !== false);
+    const soon = (p.options || []).filter((o) => o.available === false);
     const optHtml = opts.map((o, i) => `<label class="yw-opt"><input type="radio" name="yw-opt" value="${esc(o.id)}" data-kind="${esc(o.kind)}" ${i === 0 ? 'checked' : ''}>
       <span class="yw-opt-body"><span class="yw-opt-top"><strong>${esc(o.label)}</strong><span>${o.finalPrice !== o.price ? `<s>${esc(money(o.price, cur))}</s> ` : ''}${esc(money(o.finalPrice, cur))}</span></span>
-      <small>${esc(o.note || (o.kind === 'digital' ? 'Full-resolution file without watermark. Instant download after payment.' : `Printed and shipped to you. Delivery about ${cat.site.deliveryDays}+ working days.`))}</small></span></label>`).join('');
+      <small>${esc(o.note || (o.kind === 'digital' ? 'Full-resolution file without watermark, delivered to your account and by email after payment.' : `Printed and shipped to you. Delivery about ${cat.site.deliveryDays}+ working days.`))}</small></span></label>`).join('')
+      + soon.map((o) => `<div class="yw-opt yw-soon"><span class="yw-opt-body"><span class="yw-opt-top"><strong>${esc(o.label)}</strong><span class="yw-soon-tag">Coming soon</span></span><small>Fine art prints will be available soon.</small></span></div>`).join('');
     const d = layer('yw-modal', `<button class="yw-x" type="button" data-close aria-label="Close">${ICON.close}</button>
       <div class="yw-buy">
         <div class="yw-buy-media protected">${img ? `<img src="${esc(img.full)}" alt="${esc(p.name)}" draggable="false">` : ''}</div>
@@ -206,7 +209,7 @@
           <div class="yw-opts">${optHtml}</div>
           <div class="yw-qty-row" hidden><span>Quantity</span><div class="yw-qty"><button type="button" data-q="-1" aria-label="Less">−</button><input type="number" min="1" max="20" value="1" aria-label="Quantity"><button type="button" data-q="1" aria-label="More">+</button></div></div>
           <div class="yw-buy-actions"><button class="btn" type="button" data-add>Add to cart</button><button class="btn primary" type="button" data-now>Buy now</button></div>
-          <p class="yw-secure">${ICON.lock} Pay by crypto, Payoneer or bank transfer. Your clean original is delivered in My account.</p>`}
+          <p class="yw-secure">${ICON.lock} Pay by bank transfer (local or international), Payoneer or crypto. Your clean, full-resolution file is delivered to My account and by email.</p>`}
         </div>
       </div>`);
     const panel = d.panel;
@@ -439,7 +442,7 @@
   const PAY_INFO = {
     crypto: ['Cryptocurrency', 'USDT, Bitcoin, Ethereum and 300+ coins. Your download unlocks automatically once the payment confirms.'],
     payoneer: ['Payoneer', 'We email you a secure Payoneer payment request (pay by card or Payoneer balance). Your download unlocks as soon as we receive it.'],
-    bank: ['Bank transfer', 'Transfer to our Sri Lankan bank account and upload the slip in My account.'],
+    bank: ['Bank transfer', 'From Sri Lanka or any country (SWIFT). Transfer to our Sampath Bank account and upload the slip in My account.'],
   };
 
   async function renderCheckout() {
@@ -599,7 +602,7 @@
         ${unpaid ? payBox(o, methods) : ''}
         <div class="yw-lines">${o.items.map((i) => `<div class="yw-line">${i.image ? `<img src="${esc(i.image)}" alt="">` : '<span></span>'}
           <div><strong>${esc(i.name)}</strong><small>${esc(i.option)}${i.qty > 1 ? ` × ${i.qty}` : ''}${i.size ? ` · ${esc(i.size)}` : ''}</small></div>
-          <div class="yw-line-end">${i.download ? (i.download.left > 0 ? `<button type="button" class="btn small primary" data-dl="${i.line}">${ICON.down} Download</button><small>${i.download.left} of ${i.download.limit} left</small>` : '<small>Download limit reached</small>') : i.kind === 'digital' ? '<small class="yw-muted">Unlocks after payment</small>' : `<strong>${esc(money(i.unitPrice * i.qty, cur))}</strong>`}</div></div>`).join('')}</div>
+          <div class="yw-line-end">${i.preparing ? '<small class="yw-prep">Being prepared. We will email it to you shortly.</small>' : i.download ? (i.download.left > 0 ? `<button type="button" class="btn small primary" data-dl="${i.line}">${ICON.down} Download</button><small>${i.download.left} of ${i.download.limit} left</small>` : '<small>Download limit reached</small>') : i.kind === 'digital' ? '<small class="yw-muted">Unlocks after payment</small>' : `<strong>${esc(money(i.unitPrice * i.qty, cur))}</strong>`}</div></div>`).join('')}</div>
         <div class="yw-sum"><span>Subtotal</span><span>${esc(money(o.subtotal, cur))}</span></div>
         ${o.hasPrint ? `<div class="yw-sum"><span>Print delivery</span><span>${esc(money(o.deliveryFee, cur))}</span></div>` : ''}
         <div class="yw-sum total"><span>Total</span><strong>${esc(money(o.total, cur))}</strong></div>
@@ -647,7 +650,8 @@
         : `<p>We are preparing your Payoneer payment request for <strong>${esc(money(o.total, cur))}</strong>. It appears here and in your email, usually within a few hours.</p>`;
     } else if (o.paymentMethod === 'bank') {
       main = `<p>Transfer <strong>${esc(money(o.total, cur))}</strong> to one of these accounts. Use <strong>#${o.no}</strong> as the reference, then upload your slip.</p>
-        ${(o.bankAccounts || []).map((b) => `<div class="yw-bank"><strong>${esc(b.bank)}</strong><span>${esc(b.number)}</span><small>${esc(b.name)}${b.branch ? ', ' + esc(b.branch) : ''}</small></div>`).join('')}
+        ${(o.bankAccounts || []).map((b) => `<div class="yw-bank"><strong>${esc(b.bank)}</strong><span>Account no: ${esc(b.number)}</span><small>Account name: ${esc(b.name)}${b.branch ? ', ' + esc(b.branch) : ''}</small>${b.swift ? `<small>SWIFT / BIC (international transfers): <b>${esc(b.swift)}</b></small>` : ''}${b.address ? `<small>Bank address: ${esc(b.address)}</small>` : ''}</div>`).join('')}
+        <p class="yw-muted small">Paying from abroad? Use the SWIFT code with your bank, Wise or Remitly. Please make sure the full amount arrives (choose "OUR" charges if your bank asks).</p>
         ${o.paymentStatus === 'slip_uploaded' ? '<p class="yw-muted">Slip received, thank you. We will confirm it soon.</p>' : ''}
         <label class="btn yw-upload">Upload payment slip<input type="file" accept="image/*,application/pdf" data-slip hidden></label>`;
     }

@@ -198,3 +198,8 @@ html.yw-lock{overflow:hidden;}
 .hero-pagevideo::before{z-index:1;}
 .hero-pagevideo .hero-content{position:relative;z-index:2;}
 .yw-buy-info .btn.yw-block{display:flex;}
+
+.yw-soon{opacity:.6;cursor:default;}
+.yw-soon-tag{font-family:var(--mono);font-size:10px!important;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#fbf0d6;color:#7a5a12;}
+.yw-prep{color:#7a5a12;max-width:220px;}
+.yw-bank b{font-family:var(--mono);}
