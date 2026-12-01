@@ -303,7 +303,9 @@
       filters.innerHTML = cats.length > 1 ? ['', ...cats].map((c, i) => `<button type="button" class="yw-chip ${i === 0 ? 'on' : ''}" data-c="${esc(c)}">${esc(c || 'All')}</button>`).join('') : '';
       $$('[data-c]', filters).forEach((b) => b.addEventListener('click', () => { $$('[data-c]', filters).forEach((x) => x.classList.toggle('on', x === b)); draw(b.dataset.c); }));
     }
-    draw('');
+    const want = new URLSearchParams(location.search).get('cat');
+    const chip = want && filters && $$('[data-c]', filters).find((b) => b.dataset.c.toLowerCase() === want.toLowerCase());
+    if (chip) chip.click(); else draw('');
     const open = new URLSearchParams(location.search).get('photo');
     if (open) openProduct(open);
   }

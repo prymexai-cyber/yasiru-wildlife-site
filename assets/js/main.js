@@ -310,3 +310,21 @@
     initGalleryFilters();
   });
 })();
+
+/* Feature photograph: a gentle parallax while it is on screen */
+(function () {
+  const els = document.querySelectorAll('[data-parallax] > img');
+  if (!els.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    els.forEach((img) => {
+      const r = img.parentElement.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      const p = (r.top + r.height / 2 - innerHeight / 2) / innerHeight; // -1..1
+      img.style.transform = `translate3d(0, ${(p * -6).toFixed(2)}%, 0)`;
+    });
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+})();
