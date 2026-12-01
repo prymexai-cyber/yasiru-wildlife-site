@@ -361,7 +361,9 @@ h1.headline em{font-style:italic;font-weight:300;color:var(--green-mid);}
   font-family:var(--body);font-size:14px;color:var(--ink);outline:none;resize:vertical;
 }
 .contact-form input:focus, .contact-form textarea:focus{border-color:var(--green);}
-.contact-form label{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mist);margin-bottom:-6px;}
+.contact-form > div{display:flex;flex-direction:column;gap:8px;}
+.contact-form input, .contact-form textarea{width:100%;box-sizing:border-box;}
+.contact-form label{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mist);}
 @media (max-width:900px){ .contact-grid{grid-template-columns:1fr;} }
 
 /* ============================================================
