@@ -752,6 +752,48 @@
     wireCards(box);
   }
 
+  /* ---------- home page: newest photo, three photographs, photograph of the month, featured work ---------- */
+  async function renderHome() {
+    const trio = $('[data-home-trio]');
+    if (!trio) return;
+    const cat = await catalog();
+    const workSection = $('[data-home-work-section]');
+    if (!cat || !cat.products.length) { if (workSection) workSection.hidden = true; return; }
+    const cur = cat.site.currency;
+    const list = cat.products.filter((p) => !p.sold && cover(p));
+    const price = (p) => fromPrice(p, cur);
+    const latest = $('[data-home-latest]');
+    if (latest && list[0]) {
+      const p = list[0];
+      latest.innerHTML = `<img src="${esc(cover(p).thumb)}" alt=""><span><small>New in the shop</small><strong>${esc(p.name)}</strong><b>${esc(price(p))}</b></span>`;
+      latest.classList.add('ready');
+      latest.addEventListener('click', () => openProduct(p.slug));
+    }
+    const three = list.slice(0, 3);
+    if (three.length === 3) {
+      trio.innerHTML = three.map((p) => `<button type="button" data-open="${esc(p.slug)}" class="protected" aria-label="${esc(p.name)}"><img src="${esc(cover(p).thumb)}" alt="${esc(p.name)}" loading="lazy" draggable="false"><span class="cap"><strong>${esc(p.name)}</strong><span>${esc(price(p))}</span></span></button>`).join('');
+      wireCards(trio);
+    }
+    const potm = $('[data-home-potm]');
+    const pick = list.find((p) => p.featured) || list[0];
+    if (potm && pick) {
+      $('.potm-photo', potm).innerHTML = `<img src="${esc(cover(pick).full || cover(pick).thumb)}" alt="${esc(pick.name)}" draggable="false">`;
+      $('.potm-photo', potm).classList.add('protected');
+      $('[data-potm-when]', potm).textContent = new Date().toLocaleString('en-GB', { month: 'long', year: 'numeric' });
+      $('[data-potm-title]', potm).textContent = pick.name;
+      $('[data-potm-text]', potm).textContent = pick.description || '';
+      const specs = (pick.specs || []).filter((s) => s.label && s.value).slice(0, 4);
+      if (specs.length) $('[data-potm-text]', potm).insertAdjacentHTML('afterend', `<dl class="potm-specs">${specs.map((s) => `<dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd>`).join('')}</dl>`);
+      $('.potm-buy', potm).innerHTML = `<span class="potm-price">${esc(price(pick))}</span><button type="button" class="btn light" data-open="${esc(pick.slug)}">${(pick.options || []).length ? 'Buy this photograph' : 'Enquire about this photograph'}</button>`;
+      wireCards(potm);
+    }
+    const work = $('[data-home-work]');
+    if (work) {
+      work.innerHTML = list.map((p) => `<button type="button" class="work-item protected" data-open="${esc(p.slug)}" aria-label="${esc(p.name)}"><img src="${esc(cover(p).thumb)}" alt="${esc(p.name)}" loading="lazy" draggable="false"><span class="tag">${esc(p.name)} <b>${esc(price(p))}</b></span></button>`).join('');
+      wireCards(work);
+    }
+  }
+
   /* ---------- start ---------- */
   function start() {
     buildHeader();
@@ -759,6 +801,7 @@
     renderHero();
     renderPageVideo();
     renderLatest();
+    renderHome();
     if (page === 'shop') renderShop();
     if (page === 'checkout') renderCheckout();
     if (page === 'account') renderAccount();

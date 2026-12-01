@@ -16,6 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css?v=2">
 <link rel="stylesheet" href="assets/css/shop.css?v=6">
+<link rel="stylesheet" href="assets/css/home.css?v=1">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1196212015785900"
      crossorigin="anonymous"></script>
 </head>
@@ -64,114 +65,146 @@
 </div>
 
 <!-- ============================================================
-     HERO — EDIT: banner image, eyebrow label, headline, subtext,
-     and the two button labels/links. The watermark on this banner
-     is added automatically by CSS — nothing to edit for that.
+     HERO — video banners come from Yash Wild Store > Banners
      ============================================================ -->
-<section class="hero-video" data-yw-hero>
-  <!-- The videos come from Yash Wild Store > Banners. Until banners are added, built-in wildlife clips play. -->
+<section class="home-hero" data-yw-hero>
   <div class="yw-hero-stage"><div class="yw-slide on"><video muted playsinline loop autoplay preload="auto" poster="Oriental Darter.jpg" src="https://assets.mixkit.co/videos/49334/49334-720.mp4"></video></div></div>
-  <div class="hero-content">
+  <div class="home-hero-inner">
     <div class="wrap">
-      <div class="eyebrow on-dark">SRI LANKA &middot; WILDLIFE &amp; NATURE PHOTOGRAPHY</div>
-      <h1 class="headline" data-yw-hero-title>Yasiru Gunasinghe<br><em>Wildlife Photography</em></h1>
-      <p class="hero-sub" data-yw-hero-sub>Documenting the leopards, elephants and endemic birdlife of Yala, Minneriya and Wilpattu — fine art prints and full-resolution downloads for collectors around the world.</p>
-      <div class="hero-actions">
-        <a href="shop.html" class="btn primary" data-yw-hero-link>Shop Prints &amp; Downloads</a>
-        <a href="about.html" class="btn on-dark">About the Photographer</a>
+      <h1 class="h-name" aria-label="Yasiru Gunasinghe"><span class="hl"><span>Yasiru</span></span><span class="hl"><span>Gunasinghe</span></span></h1>
+      <p class="h-lede">Wildlife photographer from Sri Lanka. Leopards, elephants and the island's endemic birds, photographed in the field and offered as full-resolution digital art.</p>
+      <div class="h-actions">
+        <a href="shop.html" class="btn light">Browse the collection</a>
+        <a href="about.html" class="btn glass-dark">Meet Yasiru</a>
       </div>
+      <button type="button" class="h-latest" data-home-latest aria-label="Newest photograph in the shop"></button>
     </div>
   </div>
-  <div class="yw-hero-scroll">SCROLL</div>
+  <div class="h-scroll" aria-hidden="true"></div>
 </section>
 
 <!-- ============================================================
-     STATS STRIP — EDIT: the four numbers and their labels
+     INTRODUCTION + three photographs from the shop
      ============================================================ -->
-<div class="wrap reveal" style="margin-top:-1px;position:relative;z-index:3;">
-  <div class="stats-strip glass" style="transform:translateY(-46px);">
-    <div class="stat"><div class="num">14290</div><div class="lbl">WNPS Membership ID</div></div>
-    <div class="stat"><div class="num">40+</div><div class="lbl">Reserves Documented</div></div>
-    <div class="stat"><div class="num">120+</div><div class="lbl">Species Photographed</div></div>
-    <div class="stat"><div class="num">30+</div><div class="lbl">Prints Collected Worldwide</div></div>
-  </div>
-</div>
-
-<!-- ============================================================
-     ABOUT TEASER — EDIT: portrait image, heading, paragraphs,
-     and the WNPS badge icon/text.
-     ============================================================ -->
-<section class="section-pad" style="padding-top:60px;">
+<section class="home-sec intro">
   <div class="wrap">
-    <div class="about-grid">
-      <div class="reveal">
-        <!-- PORTRAIT PHOTO: swap the src to update the photographer's photo -->
-        <div class="portrait-frame">
-          <img src="Yasiru1.jpg" alt="Portrait of Yasiru Gunasinghe, Sri Lankan wildlife photographer">
-          <div class="frame-corner frame-tl"></div>
-          <div class="frame-corner frame-br"></div>
-        </div>
-      </div>
-      <div class="reveal about-copy" style="transition-delay:.1s">
-        <div class="eyebrow">THE PHOTOGRAPHER</div>
-        <h2 style="font-family:var(--display);font-weight:400;font-size:clamp(26px,3.4vw,38px);margin:16px 0 22px;color:var(--black);">Field-first wildlife photography, made in Sri Lanka.</h2>
-        <p><strong>Yasiru Gunasinghe</strong> is a Sri Lanka based wildlife and nature photographer whose work centres on the island's rainforests, wetlands and national parks — long hours in the field waiting for a single true moment to align.</p>
-        <p>He is a proud, official member of the <strong>Wildlife and Nature Protection Society (WNPS)</strong> of Sri Lanka, reflecting a practice grounded in ethical field conduct and habitat protection.</p>
-
-        <!-- WNPS BADGE: replace this block with <img src="assets/img/wnps-logo.png" alt="..."> to use the official WNPS logo -->
-        <div class="wnps-badge glass">
-          <div class="wnps-ring"> <img src="WNPS-Header-Logo.jpg"></div>
-          <div class="wnps-text">
-            <div class="label">Official Member</div>
-            <div class="name">Wildlife &amp; Nature Protection Society, Sri Lanka</div>
-            <div class="id">Membership ID — 14290</div>
-          </div>
-        </div>
-
-        <div class="hero-actions" style="margin-top:30px;">
-          <a href="about.html" class="btn primary">Read Full Story</a>
-        </div>
-      </div>
+    <p class="home-kicker">Yasiru Gunasinghe Wildlife Photography</p>
+    <h2 class="home-title">Long hours in the field, waiting for one true moment.</h2>
+    <p class="home-text">From the dry-zone grasslands of Bundala to the wetlands of Wilpattu, every photograph is made with natural light, at a respectful distance, and with nothing staged.</p>
+    <div class="trio" data-home-trio>
+      <a href="shop.html"><img src="Oriental Darter.jpg" alt="Oriental Darter on a branch" loading="lazy"></a>
+      <a href="shop.html"><img src="Grey Heron.jpg" alt="Grey Heron in the reeds" loading="lazy"></a>
+      <a href="shop.html"><img src="Crested Serpent Eagle.jpg" alt="Crested Serpent Eagle" loading="lazy"></a>
     </div>
   </div>
 </section>
 
-
-
-
-
 <!-- ============================================================
-     SHOP — photos for sale come from Yash Wild Store automatically
+     PHOTOGRAPH OF THE MONTH — the first Featured photo in the store
      ============================================================ -->
-<section class="section-pad" style="padding-top:20px;">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <div class="eyebrow">PRINTS &amp; DOWNLOADS</div>
-      <h2>Take a <em>wild moment</em> home.</h2>
-      <p>Full-resolution digital art delivered to your account and inbox. Fine art prints are coming soon.</p>
+<section class="home-sec potm" data-home-potm>
+  <div class="wrap potm-grid">
+    <div class="potm-photo"><img src="Oriental Darters1.jpg" alt="Oriental Darters" loading="lazy"></div>
+    <div>
+      <p class="potm-when" data-potm-when>This month</p>
+      <p class="home-kicker">Photograph of the month</p>
+      <h2 data-potm-title>Oriental Darters</h2>
+      <p data-potm-text>A pair of darters drying their wings above the water at Bundala National Park.</p>
+      <div class="potm-buy"><a class="btn light" href="shop.html" data-potm-btn>See it in the shop</a></div>
     </div>
-    <div class="yw-grid" data-yw-latest data-limit="9"></div>
-    <div class="hero-actions" style="justify-content:center;margin-top:40px;"><a class="btn primary" href="shop.html">See the full shop</a></div>
   </div>
 </section>
 
 <!-- ============================================================
-     CTA — EDIT: heading, subtext, WhatsApp message
+     FEATURED WORK — every photograph in the store
      ============================================================ -->
-<section class="section-pad" style="padding-top:0;">
+<section class="home-sec" data-home-work-section>
   <div class="wrap">
-    <div class="cta-panel glass reveal">
-      <div class="eyebrow" style="justify-content:center;display:flex;">ENQUIRIES &amp; COMMISSIONS</div>
-      <h2 style="margin-top:16px;">Own an original <em>wild moment.</em></h2>
-      <p>Buy prints and downloads in the shop, or reach out directly for licensing and private commissions — every enquiry is answered personally.</p>
-      <div class="cta-actions">
-        <a class="btn primary" href="#" data-whatsapp-msg="Hello Yasiru, I'd like to enquire about your wildlife photography prints and commissions.">
-          <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.33 4.95L2.05 22l5.28-1.38a9.87 9.87 0 004.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2z"/></svg>
-          Message on WhatsApp
-        </a>
-        <a class="btn" href="shop.html">Visit the Shop</a>
-        <a class="btn" href="contact.html">All Contact Options</a>
+    <div class="work-head">
+      <div>
+        <h2 class="home-title">Featured work</h2>
+        <p class="home-text">Birds, mammals and wild places of Sri Lanka. Tap a photograph to see its sizes and price.</p>
       </div>
+      <a class="btn" href="shop.html">Open the shop</a>
+    </div>
+    <div class="work" data-home-work></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     WAYS TO WORK TOGETHER — edit the text, links and photos here
+     ============================================================ -->
+<section class="home-sec" style="padding-top:0;">
+  <div class="wrap ways">
+    <article class="way">
+      <img src="Dimbulagala Mountain View.jpg" alt="Dimbulagala mountain at dawn" loading="lazy">
+      <div class="way-panel">
+        <h3>Guided wildlife expeditions</h3>
+        <p>Small private trips into Yala, Wilpattu and Minneriya with a local photographer who knows the seasons, the light and where the animals move.</p>
+        <a class="btn light" href="contact.html">Plan a trip</a>
+      </div>
+    </article>
+    <article class="way right">
+      <img src="Toque Macaque.jpg" alt="Toque macaque sitting on the forest floor" loading="lazy" style="object-position:50% 35%;">
+      <div class="way-panel">
+        <h3>Conservation photography</h3>
+        <p>Habitat and species records for NGOs, researchers and publications, made in line with the WNPS code of field conduct.</p>
+        <a class="btn light" href="what-we-do.html">See what we do</a>
+      </div>
+    </article>
+    <article class="way">
+      <img src="Crested Serpent Eagle.jpg" alt="Crested Serpent Eagle perched in a tree" loading="lazy" style="object-position:50% 30%;">
+      <div class="way-panel">
+        <h3>Digital art and prints</h3>
+        <p>Every photograph is sold as a clean, full-resolution file delivered to your account and inbox. Fine art prints are coming soon.</p>
+        <a class="btn light" href="shop.html">Shop the collection</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============================================================
+     ABOUT — portrait, story and WNPS membership
+     ============================================================ -->
+<section class="home-sec" style="padding-top:clamp(40px,6vw,80px);">
+  <div class="wrap about2">
+    <div class="about2-photo"><img src="Yasiru1.jpg" alt="Portrait of Yasiru Gunasinghe" loading="lazy"></div>
+    <div>
+      <p class="home-kicker">About the photographer</p>
+      <h2 class="home-title" style="margin-bottom:24px;">Hello, I'm Yasiru.</h2>
+      <p class="home-text">I photograph the rainforests, wetlands and national parks of Sri Lanka, often waiting hours for the light, the animal and the setting to come together in a single frame.</p>
+      <p class="home-text">I'm an official member of the Wildlife and Nature Protection Society of Sri Lanka, so every shoot follows its code: no baiting, no disturbance and respect for protected habitats.</p>
+      <div class="facts">
+        <div><strong>14290</strong>WNPS membership ID</div>
+        <div><strong>40+</strong>Reserves documented</div>
+        <div><strong>120+</strong>Species photographed</div>
+      </div>
+      <div class="wnps-badge glass">
+        <div class="wnps-ring"><img src="WNPS-Header-Logo.jpg" alt="WNPS logo"></div>
+        <div class="wnps-text">
+          <div class="label">Official member</div>
+          <div class="name">Wildlife &amp; Nature Protection Society, Sri Lanka</div>
+          <div class="id">Membership ID 14290</div>
+        </div>
+      </div>
+      <div class="h-actions" style="opacity:1;animation:none;margin-top:30px;"><a href="about.html" class="btn primary">Read my story</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CLOSING — WhatsApp and shop
+     ============================================================ -->
+<section class="closing">
+  <img src="Grey Heron.jpg" alt="" loading="lazy" style="object-position:50% 30%;">
+  <div class="closing-panel">
+    <h2>Own an original wild moment.</h2>
+    <p>Buy a photograph in the shop, or message me about licensing, commissions and private expeditions. Every message is answered personally.</p>
+    <div class="h-actions">
+      <a class="btn light" href="shop.html">Browse the collection</a>
+      <a class="btn glass-dark" href="#" data-whatsapp-msg="Hello Yasiru, I'd like to ask about your wildlife photography.">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.33 4.95L2.05 22l5.28-1.38a9.87 9.87 0 004.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2z"/></svg>
+        Message on WhatsApp</a>
     </div>
   </div>
 </section>
@@ -210,6 +243,6 @@
 
 <script src="assets/js/main.js"></script>
 <script src="yashwild.js?v=4"></script>
-<script src="assets/js/shop.js?v=5"></script>
+<script src="assets/js/shop.js?v=6"></script>
 </body>
 </html>

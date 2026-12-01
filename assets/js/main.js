@@ -182,7 +182,7 @@
       mx = e.clientX; my = e.clientY;
       dot.style.left = mx + "px"; dot.style.top = my + "px";
       const el = document.elementFromPoint(mx, my);
-      if (el && el.closest(".hero-bg, .hero-pagehead, .glass-dark, .lightbox")) ring.classList.add("on-dark");
+      if (el && el.closest(".hero-bg, .hero-pagehead, .glass-dark, .lightbox, .home-hero, .potm, .way, .closing")) ring.classList.add("on-dark");
       else ring.classList.remove("on-dark");
     });
     (function animateRing(){
