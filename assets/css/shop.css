@@ -203,3 +203,16 @@ html.yw-lock{overflow:hidden;}
 .yw-soon-tag{font-family:var(--mono);font-size:10px!important;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#fbf0d6;color:#7a5a12;}
 .yw-prep{color:#7a5a12;max-width:220px;}
 .yw-bank b{font-family:var(--mono);}
+
+/* Crypto straight to the wallet */
+.yw-wallet{display:flex;gap:16px;align-items:flex-start;padding:14px;background:#fff;border-radius:12px;margin:10px 0;}
+.yw-qr{width:132px;height:132px;flex:none;border-radius:8px;background:#fff;}
+.yw-wallet-info{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1;}
+.yw-addr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.yw-addr code{font-family:var(--mono);font-size:13px;word-break:break-all;background:#f3f1ec;padding:6px 8px;border-radius:8px;flex:1;min-width:0;}
+.yw-wallet b{font-family:var(--mono);}
+.yw-warn{color:#9a5b00;}
+.yw-txform{display:grid;gap:10px;margin:12px 0;}
+.yw-txform label{display:flex;flex-direction:column;gap:4px;font-size:14px;text-transform:none;letter-spacing:0;}
+.yw-txform input,.yw-txform select{font:inherit;padding:10px 12px;border:1px solid #d9d5cc;border-radius:10px;background:#fff;color:#111;}
+@media (max-width:520px){.yw-wallet{flex-direction:column;align-items:center;text-align:center}.yw-addr{justify-content:center}}

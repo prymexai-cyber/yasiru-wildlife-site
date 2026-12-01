@@ -54,6 +54,9 @@
     order_not_found: 'We could not find that order. Check the number and the email or phone.',
     too_many: 'Too many tries. Wait a few minutes and try again.',
     bad_file: 'That file could not be read. Upload a photo or PDF of your slip.',
+    bad_tx: 'That does not look like a transaction ID. Copy the full TxID / hash from your wallet.',
+    bad_network: 'Choose the network you sent the payment on.',
+    already_paid: 'This order is already paid.',
     wrong_password: 'Your current password is not correct.',
     default: 'Something went wrong. Please try again.',
   };
@@ -441,6 +444,7 @@
   }
   const PAY_INFO = {
     crypto: ['Cryptocurrency', 'USDT, Bitcoin, Ethereum and 300+ coins. Your download unlocks automatically once the payment confirms.'],
+    wallet: ['Crypto (USDT, BNB, Bitcoin)', 'Send USDT, USDC or BNB on BNB Smart Chain (BEP-20), or Bitcoin, straight to our wallet. Then paste the transaction ID. Your download unlocks once we confirm it.'],
     payoneer: ['Payoneer', 'We email you a secure Payoneer payment request (pay by card or Payoneer balance). Your download unlocks as soon as we receive it.'],
     bank: ['Bank transfer', 'From Sri Lanka or any country (SWIFT). Transfer to our Sampath Bank account and upload the slip in My account.'],
   };
@@ -623,13 +627,25 @@
         try { await call('POST', `/orders/${no}/method`, { method: b.dataset.method }); if (b.dataset.method === 'crypto') { const r = await call('POST', `/orders/${no}/crypto`); location.href = r.url; return; } load(); }
         catch (ex) { toast(errText(ex)); }
       }));
+      $$('[data-copy]', body).forEach((b) => b.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(b.dataset.copy); toast('Address copied'); } catch { toast('Copy failed. Select the address and copy it.'); }
+      }));
+      const txf = $('[data-txform]', body);
+      if (txf) txf.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const f = new FormData(txf);
+        const btn = $('button', txf);
+        btn.disabled = true;
+        try { await call('POST', `/orders/${no}/tx`, { network: f.get('network'), tx: f.get('tx') }); toast('Thank you. We will confirm your payment soon.'); load(); }
+        catch (ex) { toast(errText(ex)); btn.disabled = false; }
+      });
       const slip = $('[data-slip]', body);
       if (slip) slip.addEventListener('change', async () => {
         const file = slip.files[0];
         if (!file) return;
         const label = slip.closest('label');
         label.classList.add('busy');
-        try { await call('POST', `/orders/${no}/slip`, file, { raw: true }); toast('Slip uploaded. We will confirm soon.'); load(); }
+        try { await call('POST', `/orders/${no}/slip`, file, { raw: true }); toast('Uploaded. We will confirm soon.'); load(); }
         catch (ex) { toast(errText(ex)); label.classList.remove('busy'); }
       });
     };
@@ -648,6 +664,22 @@
       main = o.payLink
         ? `<p>Your secure Payoneer payment request for <strong>${esc(money(o.total, cur))}</strong> is ready.</p><a class="btn primary" href="${esc(o.payLink)}" target="_blank" rel="noopener">Pay with Payoneer</a>`
         : `<p>We are preparing your Payoneer payment request for <strong>${esc(money(o.total, cur))}</strong>. It appears here and in your email, usually within a few hours.</p>`;
+    } else if (o.paymentMethod === 'wallet') {
+      const ws = o.wallets || [];
+      main = `<p>Send <strong>${esc(money(o.total, cur))}</strong> in crypto to one of our wallets below, then paste the transaction ID so we can confirm it.</p>
+        ${ws.map((w) => `<div class="yw-wallet"><img class="yw-qr" src="${esc(w.qr)}" alt="QR code for the ${esc(w.label)} address" width="132" height="132">
+          <div class="yw-wallet-info"><strong>${esc(w.label)}</strong>
+            <div class="yw-addr"><code>${esc(w.address)}</code><button type="button" class="btn small" data-copy="${esc(w.address)}">Copy</button></div>
+            ${w.amounts.length ? `<small>Send: ${w.amounts.map((a) => `<b>${esc(a.amount)} ${esc(a.coin)}</b>`).join(' or ')}</small>` : `<small>Send <b>${esc(money(o.total, cur))}</b> worth at today's rate.</small>`}
+            <small class="yw-warn">Only send on the ${esc(w.label)} network. Coins sent on another network are lost.</small></div></div>`).join('')}
+        ${ws.some((w) => w.amounts.some((a) => a.coin !== 'USDT' && a.coin !== 'USDC')) ? '<p class="yw-muted small">Coin amounts use the live price and include rounding. Please cover the network fee so the full amount arrives.</p>' : ''}
+        ${o.txHash ? `<p class="yw-muted">Transaction received, thank you. We will confirm it soon.<br><small>TxID: <code>${esc(o.txHash.slice(0, 18))}…</code></small></p>` : ''}
+        <form class="yw-txform" data-txform>
+          <label>Network you used<select name="network">${ws.map((w) => `<option value="${esc(w.network)}" ${o.txNetwork === w.network ? 'selected' : ''}>${esc(w.label)}</option>`).join('')}</select></label>
+          <label>Transaction ID (TxID / hash)<input name="tx" required maxlength="120" spellcheck="false" autocomplete="off" placeholder="0x… or 64 characters"></label>
+          <button class="btn primary">${o.txHash ? 'Update transaction ID' : 'I have paid'}</button>
+        </form>
+        <label class="btn yw-upload">Or upload a screenshot of the payment<input type="file" accept="image/*,application/pdf" data-slip hidden></label>`;
     } else if (o.paymentMethod === 'bank') {
       main = `<p>Transfer <strong>${esc(money(o.total, cur))}</strong> to one of these accounts. Use <strong>#${o.no}</strong> as the reference, then upload your slip.</p>
         ${(o.bankAccounts || []).map((b) => `<div class="yw-bank"><strong>${esc(b.bank)}</strong><span>Account no: ${esc(b.number)}</span><small>Account name: ${esc(b.name)}${b.branch ? ', ' + esc(b.branch) : ''}</small>${b.swift ? `<small>SWIFT / BIC (international transfers): <b>${esc(b.swift)}</b></small>` : ''}${b.address ? `<small>Bank address: ${esc(b.address)}</small>` : ''}</div>`).join('')}
