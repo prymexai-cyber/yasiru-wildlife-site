@@ -771,7 +771,10 @@
       latest.classList.add('ready');
       latest.addEventListener('click', () => openProduct(p.slug));
     }
-    const three = list.slice(0, 3);
+    // photos chosen for the home page (data-pick on the trio, names separated by |); otherwise the newest three
+    const wanted = (trio.dataset.pick || '').split('|').map((n) => n.trim().toLowerCase()).filter(Boolean);
+    const picked = wanted.map((n) => list.find((p) => p.name.trim().toLowerCase() === n)).filter(Boolean);
+    const three = (picked.length === 3 ? picked : picked.concat(list.filter((p) => !picked.includes(p)))).slice(0, 3);
     if (three.length === 3) {
       trio.innerHTML = three.map((p) => `<button type="button" data-open="${esc(p.slug)}" class="protected" aria-label="${esc(p.name)}"><img src="${esc(cover(p).thumb)}" alt="${esc(p.name)}" loading="lazy" draggable="false"><span class="cap"><strong>${esc(p.name)}</strong><span>${esc(price(p))}</span></span></button>`).join('');
       wireCards(trio);
