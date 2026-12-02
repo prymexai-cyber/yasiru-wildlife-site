@@ -764,9 +764,10 @@
     const cur = cat.site.currency;
     const list = cat.products.filter((p) => !p.sold && cover(p));
     const price = (p) => fromPrice(p, cur);
+    const byName = (n) => list.find((p) => p.name.trim().toLowerCase() === String(n || '').trim().toLowerCase());
     const latest = $('[data-home-latest]');
     if (latest && list[0]) {
-      const p = list[0];
+      const p = byName(latest.dataset.pick) || list[0];
       latest.innerHTML = `<img src="${esc(cover(p).thumb)}" alt=""><span><small>New in the shop</small><strong>${esc(p.name)}</strong><b>${esc(price(p))}</b></span>`;
       latest.classList.add('ready');
       latest.addEventListener('click', () => openProduct(p.slug));
@@ -780,7 +781,7 @@
       wireCards(trio);
     }
     const potm = $('[data-home-potm]');
-    const pick = list.find((p) => p.featured) || list[0];
+    const pick = (potm && byName(potm.dataset.pick)) || list.find((p) => p.featured) || list[0];
     if (potm && pick) {
       $('.potm-photo', potm).innerHTML = `<img src="${esc(cover(pick).full || cover(pick).thumb)}" alt="${esc(pick.name)}" draggable="false">`;
       $('.potm-photo', potm).classList.add('protected');
