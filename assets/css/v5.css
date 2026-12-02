@@ -1,0 +1,130 @@
+/* ==========================================================================
+   v5 — full-screen cinematic banner on the home page (auto-sliding photos),
+   a simple "Y" monogram logo, the Canon badge, and gallery-style
+   framed prints in the shop.
+   ========================================================================== */
+
+/* ---------- logo ---------- */
+.logo-mark{box-shadow:0 4px 14px rgba(14,26,20,.22);}
+
+/* ---------- home: cinematic banner ---------- */
+.cine{position:relative;height:100vh;height:100svh;min-height:600px;overflow:hidden;background:#0B120E;color:#fff;isolation:isolate;
+  margin-top:calc(-1 * var(--hdr, 0px));}
+.cine-slides{position:absolute;inset:0;z-index:-2;}
+.cine-slide{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.6s cubic-bezier(.4,0,.2,1);}
+.cine-slide.on{opacity:1;z-index:1;}
+.cine-slide img{position:absolute;display:block;}
+.cine-blur{inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(34px) saturate(1.2) brightness(.62);transform:scale(1.05);}
+.cine-photo{top:clamp(104px,13vh,130px);bottom:clamp(104px,13vh,130px);right:clamp(40px,7vw,130px);height:calc(100% - 2*clamp(104px,13vh,130px));width:auto;max-width:44vw;
+  object-fit:cover;object-position:var(--pos,50% 50%);border-radius:4px;box-shadow:0 50px 90px -30px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.08);
+  transform:translateY(18px) scale(.985);opacity:0;transition:transform 1.6s cubic-bezier(.2,.7,.2,1),opacity 1.2s ease;}
+.cine-slide.on .cine-photo{transform:none;opacity:1;transition-delay:.25s;}
+.cine-slide.on .cine-blur{animation:cine-kb 9s ease-out forwards;}
+@keyframes cine-kb{from{transform:scale(1.14);}to{transform:scale(1.04);}}
+.cine-shade{position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(7,12,9,.7) 0%,rgba(7,12,9,.35) 45%,rgba(7,12,9,0) 70%),
+    linear-gradient(0deg,rgba(7,12,9,.85) 0%,rgba(7,12,9,0) 30%),
+    linear-gradient(180deg,rgba(7,12,9,.55) 0%,rgba(7,12,9,0) 22%);}
+
+.cine-inner{position:relative;height:100%;display:flex;align-items:center;padding-top:80px;padding-bottom:120px;}
+.cine-text{max-width:620px;}
+.cine-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:#CFE3D4;margin:0 0 22px;
+  display:flex;align-items:center;gap:14px;}
+.cine-kicker::before{content:'';width:38px;height:1px;background:currentColor;opacity:.7;}
+.cine-name{font-family:var(--display);font-weight:400;font-size:clamp(54px,7.6vw,128px);line-height:.92;letter-spacing:-.025em;margin:0;color:#fff;
+  text-shadow:0 10px 50px rgba(0,0,0,.35);}
+.cine-name span{display:block;}
+.cine-name span:last-child{font-style:italic;color:#E9E1D3;}
+.cine-lede{margin:26px 0 0;max-width:480px;font-size:clamp(15px,1.15vw,17px);line-height:1.7;color:rgba(255,255,255,.82);}
+.cine-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px;}
+.cine-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:999px;font-size:12px;font-weight:600;
+  letter-spacing:.16em;text-transform:uppercase;color:#fff;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.06);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .3s,color .3s,border-color .3s,transform .3s;}
+.cine-btn:hover{background:rgba(255,255,255,.16);border-color:#fff;transform:translateY(-2px);}
+.cine-btn.solid{background:#F4EFE8;color:#0E1A14;border-color:#F4EFE8;}
+.cine-btn.solid:hover{background:#fff;}
+.cine .h-latest{position:relative;right:auto;bottom:auto;margin-top:34px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;}
+.cine .h-latest:hover{background:rgba(255,255,255,.2);}
+
+/* social rail on the left */
+.cine-social{position:absolute;left:clamp(14px,2vw,30px);top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.cine-social a{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;color:rgba(255,255,255,.82);transition:background .3s,color .3s;}
+.cine-social a:hover{background:rgba(255,255,255,.14);color:#fff;}
+.cine-social-line{width:1px;height:46px;background:rgba(255,255,255,.35);margin:6px 0;}
+.cine-social-txt{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.6);}
+
+/* bottom bar: caption + progress + arrows */
+.cine-bar{position:absolute;left:0;right:0;bottom:0;z-index:3;padding-bottom:clamp(22px,4vh,38px);}
+.cine-bar-in{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;}
+.cine-cap{display:flex;align-items:center;gap:16px;margin:0;min-width:0;}
+.cine-num{font-family:var(--display);font-size:42px;line-height:1;color:#fff;font-style:italic;}
+.cine-cap-t{display:flex;flex-direction:column;gap:3px;padding-left:16px;border-left:1px solid rgba(255,255,255,.3);min-width:0;}
+.cine-cap-t b{font-family:var(--display);font-weight:400;font-size:20px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cine-cap-t small{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.62);}
+.cine-cap.swap .cine-num,.cine-cap.swap .cine-cap-t{animation:cine-up .9s cubic-bezier(.2,.7,.2,1) both;}
+@keyframes cine-up{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+.cine-ctrl{display:flex;align-items:center;gap:10px;}
+.cine-ticks{display:flex;gap:8px;margin-right:10px;}
+.cine-ticks button{position:relative;width:54px;height:24px;padding:0;background:none;border:0;cursor:pointer;}
+.cine-ticks button::before,.cine-ticks button i{content:'';position:absolute;left:0;top:50%;height:2px;margin-top:-1px;border-radius:2px;}
+.cine-ticks button::before{right:0;background:rgba(255,255,255,.28);}
+.cine-ticks button i{width:0;background:#fff;}
+.cine-ticks button.done i{width:100%;}
+.cine-ticks button.on i{animation:cine-fill var(--dur,7s) linear forwards;}
+.cine.paused .cine-ticks button.on i{animation-play-state:paused;}
+@keyframes cine-fill{from{width:0;}to{width:100%;}}
+.cine-arrow{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.04);color:#fff;cursor:pointer;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .3s,border-color .3s;}
+.cine-arrow:hover{background:rgba(255,255,255,.16);border-color:#fff;}
+.cine-scroll{position:absolute;left:50%;bottom:clamp(26px,4.4vh,44px);transform:translateX(-50%);z-index:3;width:24px;height:38px;border:1.5px solid rgba(255,255,255,.55);border-radius:14px;}
+.cine-scroll span{position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:#fff;animation:cine-dot 2s ease-in-out infinite;}
+@keyframes cine-dot{0%{opacity:0;transform:translateY(0);}30%{opacity:1;}80%{opacity:0;transform:translateY(12px);}100%{opacity:0;}}
+
+@media (max-width:900px){
+  .cine{min-height:640px;}
+  .cine-blur{display:none;}
+  .cine-photo{inset:0 0 auto 0!important;width:100%!important;height:72%!important;max-width:none!important;border-radius:0;box-shadow:none;
+    object-position:var(--pos-m,var(--pos,50% 50%));transform:scale(1.1)!important;opacity:0;transform-origin:var(--pos-m,50% 50%);transition:opacity 1.4s ease!important;}
+  .cine-slide.on .cine-photo{opacity:1;animation:cine-kbm 9s ease-out forwards;}
+  .cine-kicker{font-size:10.5px;letter-spacing:.2em;}
+  .cine-kicker::before{width:22px;}
+  .cine-cap-t small{font-size:10px;letter-spacing:.12em;white-space:nowrap;}
+  .cine-shade{background:
+    linear-gradient(0deg,#0B120E 0%,#0B120E 30%,rgba(11,18,14,.75) 40%,rgba(11,18,14,0) 58%),
+    linear-gradient(180deg,rgba(7,12,9,.55) 0%,rgba(7,12,9,0) 20%);}
+  .cine-inner{align-items:flex-end;padding-top:100px;padding-bottom:128px;}
+  .cine-name{font-size:clamp(50px,14vw,84px);}
+  .cine-lede{display:none;}
+  .cine-actions{flex-wrap:nowrap;}
+  .cine-actions{margin-top:24px;}
+  .cine-btn{min-height:46px;padding:0 16px;font-size:10.5px;letter-spacing:.1em;white-space:nowrap;}
+  .cine .h-latest{display:none!important;}
+  .cine-social{left:auto;right:12px;top:110px;transform:none;}
+  .cine-social-line,.cine-social-txt{display:none;}
+  .cine-social a{width:34px;height:34px;background:rgba(0,0,0,.22);}
+  .cine-scroll{display:none;}
+  .cine-num{font-size:32px;}
+  .cine-cap-t b{font-size:17px;}
+  .cine-ticks{display:none;}
+  .cine-arrow{width:42px;height:42px;}
+}
+@keyframes cine-kbm{from{transform:scale(1.1);}to{transform:scale(1);}}
+@media (min-width:901px){.cine-inner{padding-left:clamp(40px,4vw,70px);}}
+@media (prefers-reduced-motion:reduce){
+  .cine-slide.on .cine-blur,.cine-slide.on .cine-photo{animation:none!important;}
+  .cine-ticks button.on i{animation:none;width:100%;}
+  .cine-scroll span{animation:none;}
+}
+
+/* ---------- footer: Canon badge with the real logo ---------- */
+.canon-badge.has-logo{width:auto;height:auto;min-width:118px;padding:12px 18px;border-radius:14px;background:#fff;box-shadow:0 10px 30px -14px rgba(0,0,0,.5);}
+.canon-badge.has-logo img{max-width:104px;max-height:none;height:auto;width:104px;display:block;}
+
+/* ---------- shop: framed prints (white mat + thin dark frame) ---------- */
+.yw-card-media{background:#EDE6DA!important;padding:clamp(14px,1.8vw,22px)!important;}
+.yw-card-media img{background:#fff;padding:clamp(10px,1.3vw,16px);border:clamp(5px,.6vw,7px) solid #1B1F1C;
+  box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 22px 34px -18px rgba(0,0,0,.55),0 4px 10px -4px rgba(0,0,0,.3);box-sizing:border-box;}
+.yw-card-media:hover img{transform:translateY(-3px) scale(1.01);}
+.yw-card-media .yw-badge{z-index:2;}

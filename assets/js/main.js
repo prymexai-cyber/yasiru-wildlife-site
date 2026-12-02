@@ -329,21 +329,56 @@
   update();
 })();
 
-/* Home banner: cross-fade between photographs */
+/* Home banner: full-screen photographs that slide on their own */
 (function () {
-  const box = document.querySelector('[data-hhero]');
-  if (!box) return;
-  const imgs = [...box.querySelectorAll('img')];
-  const cap = box.querySelector('[data-hhero-cap]');
-  const dots = [...box.querySelectorAll('.hhero-dots i')];
-  if (imgs.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let i = 0;
-  setInterval(() => {
-    imgs[i].classList.remove('on'); dots[i] && dots[i].classList.remove('on');
-    i = (i + 1) % imgs.length;
-    imgs[i].classList.add('on'); dots[i] && dots[i].classList.add('on');
-    if (cap) cap.innerHTML = imgs[i].dataset.cap || '';
-  }, 6000);
+  const root = document.querySelector('[data-cine]');
+  if (!root) return;
+  const slides = [...root.querySelectorAll('.cine-slide')];
+  const ticksBox = root.querySelector('[data-cine-ticks]');
+  const num = root.querySelector('[data-cine-num]');
+  const title = root.querySelector('[data-cine-title]');
+  const place = root.querySelector('[data-cine-place]');
+  const cap = root.querySelector('.cine-cap');
+  const DUR = 7000;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.style.setProperty('--dur', DUR / 1000 + 's');
+  const ticks = slides.map((s, k) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('aria-label', 'Show photograph ' + (k + 1));
+    b.innerHTML = '<i></i>';
+    b.addEventListener('click', () => go(k, true));
+    ticksBox && ticksBox.appendChild(b);
+    return b;
+  });
+  let i = 0, timer = null, left = DUR, started = 0;
+  function paint() {
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    ticks.forEach((t, k) => { t.classList.toggle('on', k === i); t.classList.toggle('done', k < i); });
+    // restart the progress animation
+    const t = ticks[i]; if (t) { const bar = t.firstChild; bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+    const s = slides[i];
+    const img = s.querySelector('img'); if (img) img.loading = 'eager';
+    const nx = slides[(i + 1) % slides.length].querySelector('img'); if (nx) nx.loading = 'eager';
+    if (num) num.textContent = String(i + 1).padStart(2, '0');
+    if (title) title.textContent = s.dataset.title || '';
+    if (place) place.textContent = s.dataset.place || '';
+    if (cap) { cap.classList.remove('swap'); void cap.offsetWidth; cap.classList.add('swap'); }
+  }
+  function schedule(ms) { clearTimeout(timer); if (still) return; started = Date.now(); left = ms; timer = setTimeout(() => go(i + 1), ms); }
+  function go(k, user) { i = (k + slides.length) % slides.length; paint(); schedule(DUR); }
+  const prev = root.querySelector('[data-cine-prev]'), next = root.querySelector('[data-cine-next]');
+  prev && prev.addEventListener('click', () => go(i - 1, true));
+  next && next.addEventListener('click', () => go(i + 1, true));
+  // swipe on phones
+  let x0 = null;
+  root.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  root.addEventListener('touchend', (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1), true); x0 = null; });
+  // pause while the tab is hidden
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { clearTimeout(timer); left = Math.max(400, left - (Date.now() - started)); root.classList.add('paused'); }
+    else { root.classList.remove('paused'); schedule(left); }
+  });
+  paint(); schedule(DUR);
 })();
 
 /* Nature video: pause and play */
