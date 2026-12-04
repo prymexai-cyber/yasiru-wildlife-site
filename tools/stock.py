@@ -1,4 +1,4 @@
-"""Free stock photographs (Pexels licence) used for page banners, blog covers and the
+"""Free stock photographs (no people in any of them) (Pexels licence) used for page banners, blog covers and the
 Discover-more panels. They are served straight from the Pexels image CDN in WebP.
 Yasiru's own photographs are used for everything that is sold in the shop.
 
@@ -23,11 +23,9 @@ PHOTOS = {
     'mono-forest':        (8294116, 'Amith Anuradha', 'Black and white mist over a mountain forest in Sri Lanka', 3888, 2592),
     'kingfishers':        (30174953, 'Quang Nguyen Vinh', 'Two kingfishers on a branch above dark water', 7008, 4672),
     'jeep-grassland':     (5780322, 'Naveen', 'A safari jeep on open grassland in a Sri Lankan national park', 5184, 3456),
-    'jeep-ford':          (37526059, 'Orkhan Sweden', 'A safari jeep crossing a stream on a jungle track', 3982, 2644),
-    'photographers':      (11845961, 'Alfred GF', 'Wildlife photographers with long lenses watching from a vehicle', 5153, 3435),
-    'photographer-river': (31401383, 'Bao Minh', 'A photographer with a telephoto lens by a river', 5472, 3648),
-    'photographer-hide':  (2313730, 'Lio Photography', 'A photographer with a camouflaged telephoto lens', 5760, 3840),
-    'photographer-low':   (17590129, 'Ali Cobanoglu', 'A photographer lying low on the ground with a long lens', 7952, 5304),
+    'leopard-sun':        (31550627, 'Kirandeep Singh Walia', 'A leopard resting in warm evening sunlight', 5568, 3712),
+    'kingfisher':         (9780365, 'Payne Slips Again', 'A White-throated Kingfisher on a thin branch in Galle, Sri Lanka', 4940, 3272),
+    'bee-eater':          (37114886, 'Steve Hodder', 'An Asian Green Bee-eater perched on a bare branch', 3872, 2592),
     'peafowl':            (16721405, 'Rajukhan Pathan', 'Peafowl in a dry forest clearing', 3556, 2400),
 }
 
@@ -69,3 +67,8 @@ def banner(key, label, title, sub='', pos=None):
   <span class="pban-credit">{credit(key)}</span>
   <span class="pban-down" aria-hidden="true"></span>
 </section>'''
+
+
+def credit_text(key):
+    """Credit without a link, for photos that sit inside a link (cards)."""
+    return f'Photo: {html.escape(PHOTOS[key][1])} / Pexels'

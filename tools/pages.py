@@ -3,7 +3,7 @@
    python3 tools/pages.py && python3 tools/build.py"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from stock import banner, img as stock_img
+from stock import banner, img as stock_img, credit_text
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 UPDATED = '4 December 2026'
 EMAIL = 'ceo@yasirugunasinghe.space'
@@ -12,7 +12,7 @@ WA = 'https://wa.me/94740875089'
 
 BANNER = {'faq.html': 'forest-path', 'shipping-returns.html': 'elephants-river', 'refund-policy.html': 'misty-forest',
           'licensing.html': 'kingfishers', 'privacy-policy.html': 'rock-fortress', 'terms.html': 'elephants-feeding',
-          'expeditions.html': 'jeep-grassland'}
+          'expeditions.html': 'leopard-resting'}
 
 
 def page(file, title, desc, eyebrow, h1, lede, body, data_page=''):
@@ -181,7 +181,7 @@ page('terms.html', 'Terms & Conditions', 'The terms for using yasirugunasinghe.s
 # ---------------------------------------------------------------- Expeditions
 def trip(img, w, h, alt, name, where, season, see, msg):
     from urllib.parse import quote
-    pic = stock_img(img, sizes='(max-width: 900px) 100vw, 33vw', widths=(640, 960), default=960) if not w else f'<img src="assets/photos/{img}-960.webp" alt="{alt}" width="{w}" height="{h}" loading="lazy">'
+    pic = stock_img(img, sizes='(max-width: 900px) 100vw, 33vw', widths=(640, 960), default=960) + f'<small class="trip-cr" style="padding-left:18px">{credit_text(img)}</small>' if not w else f'<img src="assets/photos/{img}-960.webp" alt="{alt}" width="{w}" height="{h}" loading="lazy">'
     return f'''      <article class="trip">{pic}
         <div class="trip-body"><h3>{name}</h3><p>{where}</p>
           <dl><dt>Best season</dt><dd>{season}</dd><dt>Highlights</dt><dd>{see}</dd><dt>Length</dt><dd>1–3 days</dd><dt>Price</dt><dd>On request</dd></dl>

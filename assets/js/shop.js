@@ -213,8 +213,9 @@
     setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 300); }, 2600);
   }
 
-  /* ---------- buy dialog for one photo ---------- */
-  async function openProduct(slug) {
+  /* ---------- full-screen view of one photo: large photo, sizes, quantity, add to cart ----------
+     list: the photos around it (slugs), for the previous / next arrows. */
+  async function openProduct(slug, list) {
     const cat = await catalog();
     const p = findProduct(cat, slug);
     if (!p) return;
@@ -222,59 +223,80 @@
     const img = cover(p);
     const opts = (p.options || []).filter((o) => o.available !== false);
     const soon = (p.options || []).filter((o) => o.available === false);
-    const optHtml = opts.map((o, i) => `<label class="yw-opt"><input type="radio" name="yw-opt" value="${esc(o.id)}" data-kind="${esc(o.kind)}" ${i === 0 ? 'checked' : ''}>
-      <span class="yw-opt-body"><span class="yw-opt-top"><strong>${esc(o.label)}</strong><span>${o.finalPrice !== o.price ? `<s>${esc(money(o.price, cur))}</s> ` : ''}${esc(money(o.finalPrice, cur))}</span></span>
-      <span class="yw-opt-size">${esc(sizeText(p, o))}${cur === 'USD' ? ' · ' + esc(lkr(o.finalPrice)) : ''}</span>
-      <small>${esc(o.note || (o.kind === 'digital' ? 'Full-resolution file without watermark, delivered to your account and by email after payment.' : `Printed and shipped to you. Delivery about ${cat.site.deliveryDays}+ working days.`))}</small></span></label>`).join('')
-      + soon.map((o) => `<div class="yw-opt yw-soon"><span class="yw-opt-body"><span class="yw-opt-top"><strong>${esc(o.label)}</strong><span class="yw-soon-tag">Coming soon</span></span><span class="yw-opt-size">${esc(sizeText(p, o))} · ${esc(money(o.finalPrice, cur))}${cur === 'USD' ? ' (' + esc(lkr(o.finalPrice)) + ')' : ''}</span><small>Fine art prints are coming soon.</small></span></div>`).join('');
-    const d = layer('yw-modal', `<button class="yw-x" type="button" data-close aria-label="Close">${ICON.close}</button>
-      <div class="yw-buy">
-        <div class="yw-buy-media protected">${img ? `<img src="${esc(img.full)}" alt="${esc(p.name)}" draggable="false">` : ''}</div>
-        <div class="yw-buy-info">
-          ${p.category ? `<div class="eyebrow">${esc(p.category)}</div>` : ''}
-          <h3>${esc(p.name)}</h3>
-          ${p.description ? `<p class="yw-desc">${esc(p.description)}</p>` : ''}
-          ${p.specs && p.specs.length ? `<dl class="yw-specs">${p.specs.map((s) => `<dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd>`).join('')}</dl>` : ''}
-          ${p.sold || !opts.length ? `<p class="yw-note">${p.sold ? 'This photo is not for sale right now.' : 'Prints, original files and licensing for this photograph are available on request.'}</p>
-          <a class="btn primary yw-block" target="_blank" rel="noopener" href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent(`Hello Yasiru, I'm interested in your photograph "${p.name}". Could you share print sizes, prices and the original file?`)}">Enquire on WhatsApp</a>
-          <a class="btn yw-block" href="mailto:ceo@yasirugunasinghe.space?subject=${encodeURIComponent('Photo enquiry: ' + p.name)}">Enquire by email</a>` : `
-          <div class="yw-opts">${optHtml}</div>
-          <div class="yw-pick-price" aria-live="polite"><span><small>Your price</small><br><b data-pick-usd></b></span><small data-pick-lkr></small></div>
-          <div class="yw-qty-row" hidden><span>Quantity</span><div class="yw-qty"><button type="button" data-q="-1" aria-label="Less">−</button><input type="number" min="1" max="20" value="1" aria-label="Quantity"><button type="button" data-q="1" aria-label="More">+</button></div></div>
-          <div class="yw-buy-actions"><button class="btn" type="button" data-add>Add to cart</button><button class="btn primary" type="button" data-now>Buy now</button></div>
-          <p class="yw-secure">${ICON.lock} Prices are in US dollars; rupees are a guide. Pay by bank transfer, Payoneer or crypto${(cat.site.payments || []).includes('card') ? ', or card' : ''}. No account needed. Your clean, full-resolution file is delivered by email and to My account.</p>`}
+    const all = opts.concat(soon);
+    const prices = opts.map((o) => o.finalPrice);
+    const lo = prices.length ? Math.min(...prices) : 0, hi = prices.length ? Math.max(...prices) : 0;
+    const range = !prices.length ? 'On request' : lo === hi ? money(lo, cur) : `${money(lo, cur)} – ${money(hi, cur)}`;
+    const where = (p.specs || []).find((x) => /location/i.test(x.label));
+    const dig = opts.find((o) => o.kind === 'digital');
+    const ticks = [
+      dig ? ['Edition', 'Original digital file, full resolution'] : null,
+      dig ? ['File size', sizeText(p, dig)] : null,
+      where ? ['Location', where.value] : null,
+      p.category ? ['Subject', p.category] : null,
+      ...(p.specs || []).filter((x) => x.label && x.value && !/location/i.test(x.label)).map((x) => [x.label, x.value]),
+      dig ? ['Delivery', 'By email and in My account, after payment'] : null,
+      soon.length ? ['Fine art prints', 'Coming soon'] : null,
+    ].filter(Boolean);
+    const nav = (list || []).filter((s) => findProduct(cat, s));
+    const at = nav.indexOf(p.slug);
+    const optLabel = (o) => `${o.label} — ${money(o.finalPrice, cur)}${o.available === false ? ' (coming soon)' : ''}`;
+    const enquire = p.sold || !opts.length;
+    const d = layer('yw-modal yw-pv', `<button class="yw-x" type="button" data-close aria-label="Close">${ICON.close}</button>
+      ${nav.length > 1 ? `<button type="button" class="pv-nav pv-prev" data-pv="${esc(nav[(at - 1 + nav.length) % nav.length])}" aria-label="Previous photograph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="pv-nav pv-next" data-pv="${esc(nav[(at + 1) % nav.length])}" aria-label="Next photograph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button>` : ''}
+      <div class="pv">
+        <figure class="pv-media protected">${img ? `<img src="${esc(img.full)}" alt="${esc(p.name)}" draggable="false"><figcaption>Click the photo to see it larger</figcaption>` : ''}</figure>
+        <div class="pv-info">
+          ${p.category ? `<p class="pv-cat">${esc(p.category)}</p>` : ''}
+          <div class="pv-head"><h3 class="pv-title">${esc(p.name)}</h3><p class="pv-range">${esc(range)}${dig && cur === 'USD' ? `<small>${esc(lkr(lo))}</small>` : ''}</p></div>
+          ${p.description ? `<p class="pv-desc">${esc(p.description)}</p>` : ''}
+          ${enquire ? `<p class="yw-note">${p.sold ? 'This photo is not for sale right now.' : 'Prints, original files and licensing for this photograph are available on request.'}</p>
+          <a class="pv-btn solid" target="_blank" rel="noopener" href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent(`Hello Yasiru, I'm interested in your photograph "${p.name}".`)}">Enquire on WhatsApp</a>` : `
+          <label class="pv-field"><span>Format &amp; size</span>
+            <select data-pv-opt>${all.map((o, k) => `<option value="${esc(o.id)}" data-kind="${esc(o.kind)}" ${o.available === false ? 'disabled' : ''} ${k === 0 ? 'selected' : ''}>${esc(optLabel(o))}</option>`).join('')}</select></label>
+          <p class="pv-size" data-pv-size></p>
+          <div class="pv-buyrow">
+            <div class="pv-qty"><button type="button" data-q="-1" aria-label="Less">−</button><input type="number" min="1" max="20" value="1" aria-label="Quantity"><button type="button" data-q="1" aria-label="More">+</button></div>
+            <button class="pv-btn" type="button" data-add>Add to cart</button>
+          </div>
+          <button class="pv-btn solid" type="button" data-now>Buy now <b data-pv-total></b></button>`}
+          ${ticks.length ? `<ul class="pv-ticks">${ticks.map(([a, b]) => `<li><b>${esc(a)}:</b> ${esc(b)}</li>`).join('')}</ul>` : ''}
+          ${enquire ? '' : `<p class="yw-secure">${ICON.lock} Prices in US dollars; rupees are a guide. Pay by bank transfer, Payoneer or crypto${(cat.site.payments || []).includes('card') ? ', or card' : ''}. No account needed.</p>`}
         </div>
       </div>`);
     const panel = d.panel;
-    const mimg = $('.yw-buy-media img', panel);
+    $$('[data-pv]', panel).forEach((b) => b.addEventListener('click', () => { d.close(); setTimeout(() => openProduct(b.dataset.pv, nav), 120); }));
+    const mimg = $('.pv-media img', panel);
     if (mimg && window.YWLightbox) mimg.addEventListener('click', () => window.YWLightbox.open((p.images || []).map((x) => ({ src: x.full || x.thumb, title: p.name, sub: p.category || '' })), 0));
-    if (p.sold || !opts.length) return;
-    const qtyRow = $('.yw-qty-row', panel);
-    const qty = $('.yw-qty input', panel);
-    const chosen = () => $('input[name=yw-opt]:checked', panel);
+    if (enquire) return;
+    const sel = $('[data-pv-opt]', panel);
+    const qty = $('.pv-qty input', panel);
+    const chosen = () => opts.find((x) => x.id === sel.value) || opts[0];
     const sync = () => {
-      qtyRow.hidden = !chosen() || chosen().dataset.kind !== 'print';
-      const o = chosen() && opts.find((x) => x.id === chosen().value);
-      const n = o && o.kind === 'print' ? parseInt(qty.value, 10) || 1 : 1;
-      if (o) {
-        $('[data-pick-usd]', panel).textContent = money(o.finalPrice * n, cur);
-        $('[data-pick-lkr]', panel).textContent = cur === 'USD' ? lkr(o.finalPrice * n) : '';
-      }
+      const o = chosen();
+      const print = o.kind === 'print';
+      qty.disabled = !print;
+      $$('.pv-qty button', panel).forEach((b) => { b.disabled = !print; });
+      if (!print) qty.value = 1;
+      const n = print ? parseInt(qty.value, 10) || 1 : 1;
+      $('[data-pv-size]', panel).textContent = sizeText(p, o) + (cur === 'USD' ? ' · ' + lkr(o.finalPrice * n) : '');
+      $('[data-pv-total]', panel).textContent = '· ' + money(o.finalPrice * n, cur);
     };
-    $$('input[name=yw-opt]', panel).forEach((r) => r.addEventListener('change', sync));
+    sel.addEventListener('change', sync);
     qty.addEventListener('input', sync);
-    sync();
     $$('[data-q]', panel).forEach((b) => b.addEventListener('click', () => { qty.value = Math.max(1, Math.min(20, (parseInt(qty.value, 10) || 1) + Number(b.dataset.q))); sync(); }));
+    sync();
     $('[data-add]', panel).addEventListener('click', () => {
-      const c = chosen();
-      cart.add(p.slug, c.value, parseInt(qty.value, 10) || 1, c.dataset.kind);
+      const o = chosen();
+      cart.add(p.slug, o.id, parseInt(qty.value, 10) || 1, o.kind);
       d.close();
       toast('Added to your cart');
       openCart();
     });
     $('[data-now]', panel).addEventListener('click', () => {
-      const c = chosen();
-      store.set('yw_buynow', [{ slug: p.slug, option: c.value, qty: c.dataset.kind === 'digital' ? 1 : parseInt(qty.value, 10) || 1 }]);
+      const o = chosen();
+      store.set('yw_buynow', [{ slug: p.slug, option: o.id, qty: o.kind === 'digital' ? 1 : parseInt(qty.value, 10) || 1 }]);
       location.href = 'checkout.html?now=1';
     });
   }
@@ -312,10 +334,10 @@
     const img = cover(p);
     const o = !p.sold && firstOption(p);
     return `<article class="yw-card">
-      <button type="button" class="yw-card-media protected" data-zoom="${esc(p.slug)}" aria-label="${esc(p.name)}: view full screen">
+      <button type="button" class="yw-card-media protected" data-zoom="${esc(p.slug)}" aria-label="${esc(p.name)}: view">
         ${img ? `<img src="${esc(img.thumb)}" alt="${esc(p.name)}${p.category ? ', ' + esc(p.category.toLowerCase()) : ''} photographed in Sri Lanka" loading="lazy" draggable="false" width="${img.w || 800}" height="${img.h || 1000}">` : ''}
         ${p.sold ? '<span class="yw-badge">Not for sale</span>' : p.featured ? '<span class="yw-badge gold">Featured</span>' : ''}
-        <span class="yw-card-cta">View full screen</span>
+        <span class="yw-card-cta">View</span>
       </button>
       <div class="yw-card-body"><div><h3><button type="button" class="yw-card-title" data-open="${esc(p.slug)}">${esc(p.name)}</button></h3><span class="yw-muted">${esc([p.category, (p.specs || []).find((s) => /location/i.test(s.label))?.value].filter(Boolean).join(' · '))}</span>
         ${o ? `<span class="yw-card-size">${esc(o.kind === 'digital' ? 'Digital' : 'Print')} · ${esc(sizeText(p, o))}</span>` : ''}</div>
@@ -323,25 +345,11 @@
       ${o ? `<div class="yw-card-actions"><button type="button" class="btn" data-add-card="${esc(p.slug)}">Add to cart</button><button type="button" class="btn primary" data-buy-card="${esc(p.slug)}">Buy now</button></div>` : ''}
     </article>`;
   }
-  // Full-screen viewer for every store photograph in a block, in the order they appear.
-  async function zoom(root, slug) {
-    const cat = await catalog();
-    if (!cat || !window.YWLightbox) { openProduct(slug); return; }
-    const cur = cat.site.currency;
-    const slugs = [...new Set($$('[data-zoom]', root).map((b) => b.dataset.zoom))];
-    const list = slugs.map((s) => findProduct(cat, s)).filter((p) => p && cover(p));
-    const where = (p) => (p.specs || []).find((x) => /location/i.test(x.label));
-    window.YWLightbox.open(list.map((p) => ({
-      src: cover(p).full || cover(p).thumb,
-      title: p.name,
-      sub: [p.category, where(p) && where(p).value, p.sold ? '' : fromPrice(p, cur)].filter(Boolean).join(' · '),
-      action: () => openProduct(p.slug),
-      actionLabel: (p.options || []).length && !p.sold ? 'Sizes & prices' : 'Enquire',
-    })), Math.max(0, list.findIndex((p) => p.slug === slug)));
-  }
   function wireCards(root) {
     $$('[data-open]', root).forEach((b) => b.addEventListener('click', () => openProduct(b.dataset.open)));
-    $$('[data-zoom]', root).forEach((b) => b.addEventListener('click', () => zoom(root, b.dataset.zoom)));
+    // Photos open the full-screen view, with arrows through the photos in the same block.
+    const slugs = () => [...new Set($$('[data-zoom]', root).map((b) => b.dataset.zoom))];
+    $$('[data-zoom]', root).forEach((b) => b.addEventListener('click', () => openProduct(b.dataset.zoom, slugs())));
     // Quick buttons on each card use the first way to buy (the digital file); the dialog offers every size.
     $$('[data-add-card], [data-buy-card]', root).forEach((b) => b.addEventListener('click', async () => {
       const cat = await catalog();
@@ -385,7 +393,7 @@
     const chip = want && filters && $$('[data-c]', filters).find((b) => b.dataset.c.toLowerCase() === want.toLowerCase());
     if (chip) chip.click(); else draw('');
     const open = new URLSearchParams(location.search).get('photo');
-    if (open) openProduct(open);
+    if (open) openProduct(open, products.map((p) => p.slug));
   }
 
   /* ---------- guest checkout, log in, create account, forgotten password ---------- */

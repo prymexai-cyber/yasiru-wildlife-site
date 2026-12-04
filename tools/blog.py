@@ -5,7 +5,7 @@ To add a post: copy one entry in POSTS, change the words, then run
 Banner photos come from tools/stock.py (Pexels). Newest post first."""
 import html, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from stock import banner, img, credit
+from stock import banner, img, credit, credit_text
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 AUTHOR = 'Yasiru Gunasinghe'
@@ -97,7 +97,7 @@ POSTS = [
 <p>If you would like to see The Gathering with a local photographer, <a href="expeditions.html">plan a trip with me</a>.</p>
 '''),
     dict(
-        slug='blog-field-ethics', cover='photographer-low', date='December 2026', tag='Ethics',
+        slug='blog-field-ethics', cover='bee-eater', date='December 2026', tag='Ethics',
         title='No baiting, no disturbance: how I work in the field',
         title_html='How I work <em>in the field.</em>',
         summary='The rules I follow as a member of the Wildlife & Nature Protection Society, and why an honest photograph matters more than a dramatic one.',
@@ -124,7 +124,7 @@ POSTS = [
 <blockquote>Nature doesn't pose. I wait for it.</blockquote>
 '''),
     dict(
-        slug='blog-bird-camera-settings', cover='photographer-hide', date='December 2026', tag='Technique',
+        slug='blog-bird-camera-settings', cover='kingfisher', date='December 2026', tag='Technique',
         title='Camera settings for birds in Sri Lanka\'s forest light',
         title_html='Settings for <em>forest birds.</em>',
         summary='Dark canopy, bright gaps and fast little birds. The settings I start with, and how I fix the light later in Lightroom.',
@@ -202,7 +202,7 @@ def shell(file, title, desc, og, main, data_page='blog'):
 
 
 def card(p):
-    return (f'<a class="post-card" href="{p["slug"]}.html">{img(p["cover"], sizes="(max-width: 900px) 100vw, 33vw", widths=(640, 960, 1280), default=960)}'
+    return (f'<a class="post-card" href="{p["slug"]}.html"><span class="post-media">{img(p["cover"], sizes="(max-width: 900px) 100vw, 33vw", widths=(640, 960, 1280), default=960)}<small class="post-cr">{credit_text(p["cover"])}</small></span>'
             f'<div><small>{p["tag"]} · {max(2, round(words(p["body"]) / 220))} min read</small><h3>{html.escape(p["title"])}</h3><p>{html.escape(p["summary"])}</p><b>Read the story &rarr;</b></div></a>')
 
 
