@@ -217,6 +217,119 @@
     }, { rootMargin: '400px 0px' }).observe(v);
   })();
 
+  /* Home banner video: the poster photo paints first; the film starts after the page has loaded.
+     Phones get the smaller file; Data Saver, slow connections and reduced motion keep the still. */
+  (function () {
+    const v = $('[data-vhero]');
+    if (!v) return;
+    const b = $('[data-vhero-btn]');
+    const conn = navigator.connection || {};
+    const slow = conn.saveData || /(^|-)2g|3g/.test(conn.effectiveType || '');
+    const PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+    const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+    let loaded = false;
+    const label = (playing) => { if (b) { b.innerHTML = playing ? PAUSE : PLAY; b.setAttribute('aria-label', playing ? 'Pause the video' : 'Play the video'); } };
+    const start = () => {
+      if (!loaded) {
+        loaded = true;
+        v.src = matchMedia('(max-width: 900px)').matches ? v.dataset.srcSmall : v.dataset.src;
+        v.addEventListener('playing', () => v.classList.add('on'), { once: true });
+      }
+      v.play().then(() => label(true)).catch(() => label(false));
+    };
+    label(false);
+    if (b) b.addEventListener('click', () => { if (!loaded || v.paused) start(); else { v.pause(); label(false); } });
+    if (slow || reduced) return;
+    const go = () => setTimeout(start, 600);
+    if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+  })();
+
+  /* Lightbox: any photo can open full screen, with next / previous, swipe and the Esc key.
+     window.YWLightbox.open(items, index), where each item is { src, title, sub, action, actionLabel }.
+     Plain photos marked data-lightbox (optionally data-full="bigger.jpg") open on their own. */
+  (function () {
+    const ICON = {
+      x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+      l: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg>',
+      r: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5l7 7-7 7"/></svg>',
+    };
+    let box = null, list = [], at = 0, lastFocus = null;
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function show(i) {
+      at = (i + list.length) % list.length;
+      const it = list[at];
+      const img = $('.lbx-stage img', box);
+      img.classList.add('loading');
+      const pre = new Image();
+      pre.onload = pre.onerror = () => { img.src = it.src; img.alt = it.title || ''; img.classList.remove('loading'); };
+      pre.src = it.src;
+      $('.lbx-cap', box).innerHTML = `<strong>${esc(it.title || '')}</strong>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}`;
+      $('.lbx-count', box).textContent = list.length > 1 ? `${at + 1} / ${list.length}` : '';
+      const act = $('[data-lbx-act]', box);
+      act.hidden = !it.action;
+      act.textContent = it.actionLabel || 'Sizes & prices';
+      $$('.lbx-nav', box).forEach((n) => { n.hidden = list.length < 2; });
+      // warm up the neighbours
+      [at + 1, at - 1].forEach((k) => { const n = list[(k + list.length) % list.length]; if (n) new Image().src = n.src; });
+    }
+    function close() {
+      if (!box) return;
+      box.classList.remove('on');
+      document.documentElement.style.overflow = '';
+      const b = box; box = null;
+      setTimeout(() => b.remove(), 300);
+      window.removeEventListener('keydown', key, true);
+      if (lastFocus) lastFocus.focus({ preventScroll: true });
+    }
+    function key(e) {
+      if (!['Escape', 'ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+      e.stopPropagation(); // the buy dialog underneath stays open
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowRight') show(at + 1);
+      else if (e.key === 'ArrowLeft') show(at - 1);
+    }
+    function open(items, index) {
+      if (!items || !items.length) return;
+      if (box) close();
+      list = items; lastFocus = document.activeElement;
+      box = document.createElement('div');
+      box.className = 'lbx';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.setAttribute('aria-label', 'Photograph, full screen');
+      box.innerHTML = `<span class="lbx-count"></span><div class="lbx-stage"><img alt="" draggable="false"></div>
+        <button type="button" class="lbx-x" aria-label="Close">${ICON.x}</button>
+        <button type="button" class="lbx-nav lbx-prev" aria-label="Previous photograph">${ICON.l}</button>
+        <button type="button" class="lbx-nav lbx-next" aria-label="Next photograph">${ICON.r}</button>
+        <div class="lbx-bar"><div class="lbx-cap"></div><button type="button" class="btn light small" data-lbx-act hidden></button></div>`;
+      document.body.appendChild(box);
+      document.documentElement.style.overflow = 'hidden';
+      $('.lbx-x', box).addEventListener('click', close);
+      $('.lbx-prev', box).addEventListener('click', () => show(at - 1));
+      $('.lbx-next', box).addEventListener('click', () => show(at + 1));
+      $('[data-lbx-act]', box).addEventListener('click', () => { const it = list[at]; close(); if (it.action) it.action(); });
+      box.addEventListener('click', (e) => { if (e.target === box || e.target.classList.contains('lbx-stage')) close(); });
+      box.addEventListener('contextmenu', (e) => e.preventDefault());
+      let sx = null;
+      box.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+      box.addEventListener('touchend', (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1)); sx = null; });
+      window.addEventListener('keydown', key, true);
+      show(index || 0);
+      requestAnimationFrame(() => box.classList.add('on'));
+      $('.lbx-x', box).focus({ preventScroll: true });
+    }
+    window.YWLightbox = { open, close };
+    // plain photos on the page
+    document.addEventListener('click', (e) => {
+      const img = e.target.closest && e.target.closest('img[data-lightbox]');
+      if (!img) return;
+      e.preventDefault();
+      const all = $$('img[data-lightbox]');
+      const items = all.map((x) => ({ src: x.dataset.full || x.currentSrc || x.src, title: x.dataset.title || x.alt, sub: x.dataset.sub || '' }));
+      open(items, all.indexOf(img));
+    });
+  })();
+
   /* Google AdSense: loaded after the page is ready, so it does not slow the first view. */
   (function () {
     const id = document.body.getAttribute('data-adsense');

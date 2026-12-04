@@ -114,7 +114,17 @@
           .catch(() => null);
       }
     }
-    return catalogPromise;
+    return catalogPromise.then(ordered);
+  }
+  // Order of photographs everywhere on the site: these lead, these go last, the rest keep the store order.
+  const LEAD = ['changeable hawk eagle', 'black swan', 'common myna', 'oriental darters', 'oriental darter', 'white pekin duck', 'red vented bulbul'];
+  const LAST = ['grey heron', 'eurasian spoonbill'];
+  function ordered(data) {
+    if (!data || !data.products) return data;
+    const key = (p) => String(p.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const rank = (p) => { const k = key(p); const a = LEAD.indexOf(k); if (a >= 0) return a; const b = LAST.indexOf(k); return b >= 0 ? 1000 + b : 100; };
+    data.products = data.products.map((p, i) => [p, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map((x) => x[0]);
+    return data;
   }
   const findProduct = (cat, slug) => cat && cat.products.find((p) => p.slug === slug);
   const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -236,6 +246,8 @@
         </div>
       </div>`);
     const panel = d.panel;
+    const mimg = $('.yw-buy-media img', panel);
+    if (mimg && window.YWLightbox) mimg.addEventListener('click', () => window.YWLightbox.open((p.images || []).map((x) => ({ src: x.full || x.thumb, title: p.name, sub: p.category || '' })), 0));
     if (p.sold || !opts.length) return;
     const qtyRow = $('.yw-qty-row', panel);
     const qty = $('.yw-qty input', panel);
@@ -300,19 +312,36 @@
     const img = cover(p);
     const o = !p.sold && firstOption(p);
     return `<article class="yw-card">
-      <button type="button" class="yw-card-media protected" data-open="${esc(p.slug)}" aria-label="${esc(p.name)}: see sizes and prices">
+      <button type="button" class="yw-card-media protected" data-zoom="${esc(p.slug)}" aria-label="${esc(p.name)}: view full screen">
         ${img ? `<img src="${esc(img.thumb)}" alt="${esc(p.name)}${p.category ? ', ' + esc(p.category.toLowerCase()) : ''} photographed in Sri Lanka" loading="lazy" draggable="false" width="${img.w || 800}" height="${img.h || 1000}">` : ''}
         ${p.sold ? '<span class="yw-badge">Not for sale</span>' : p.featured ? '<span class="yw-badge gold">Featured</span>' : ''}
-        <span class="yw-card-cta">${(p.options || []).length ? 'Sizes &amp; prices' : 'View &amp; enquire'}</span>
+        <span class="yw-card-cta">View full screen</span>
       </button>
-      <div class="yw-card-body"><div><h3>${esc(p.name)}</h3><span class="yw-muted">${esc([p.category, (p.specs || []).find((s) => /location/i.test(s.label))?.value].filter(Boolean).join(' · '))}</span>
+      <div class="yw-card-body"><div><h3><button type="button" class="yw-card-title" data-open="${esc(p.slug)}">${esc(p.name)}</button></h3><span class="yw-muted">${esc([p.category, (p.specs || []).find((s) => /location/i.test(s.label))?.value].filter(Boolean).join(' · '))}</span>
         ${o ? `<span class="yw-card-size">${esc(o.kind === 'digital' ? 'Digital' : 'Print')} · ${esc(sizeText(p, o))}</span>` : ''}</div>
         <strong>${esc(fromPrice(p, cur))}${o ? lkrTag(o.finalPrice, cur) : ''}</strong></div>
       ${o ? `<div class="yw-card-actions"><button type="button" class="btn" data-add-card="${esc(p.slug)}">Add to cart</button><button type="button" class="btn primary" data-buy-card="${esc(p.slug)}">Buy now</button></div>` : ''}
     </article>`;
   }
+  // Full-screen viewer for every store photograph in a block, in the order they appear.
+  async function zoom(root, slug) {
+    const cat = await catalog();
+    if (!cat || !window.YWLightbox) { openProduct(slug); return; }
+    const cur = cat.site.currency;
+    const slugs = [...new Set($$('[data-zoom]', root).map((b) => b.dataset.zoom))];
+    const list = slugs.map((s) => findProduct(cat, s)).filter((p) => p && cover(p));
+    const where = (p) => (p.specs || []).find((x) => /location/i.test(x.label));
+    window.YWLightbox.open(list.map((p) => ({
+      src: cover(p).full || cover(p).thumb,
+      title: p.name,
+      sub: [p.category, where(p) && where(p).value, p.sold ? '' : fromPrice(p, cur)].filter(Boolean).join(' · '),
+      action: () => openProduct(p.slug),
+      actionLabel: (p.options || []).length && !p.sold ? 'Sizes & prices' : 'Enquire',
+    })), Math.max(0, list.findIndex((p) => p.slug === slug)));
+  }
   function wireCards(root) {
     $$('[data-open]', root).forEach((b) => b.addEventListener('click', () => openProduct(b.dataset.open)));
+    $$('[data-zoom]', root).forEach((b) => b.addEventListener('click', () => zoom(root, b.dataset.zoom)));
     // Quick buttons on each card use the first way to buy (the digital file); the dialog offers every size.
     $$('[data-add-card], [data-buy-card]', root).forEach((b) => b.addEventListener('click', async () => {
       const cat = await catalog();
@@ -830,13 +859,13 @@
     const picked = wanted.map((n) => list.find((p) => p.name.trim().toLowerCase() === n)).filter(Boolean);
     const three = (picked.length === 3 ? picked : picked.concat(list.filter((p) => !picked.includes(p)))).slice(0, 3);
     if (three.length === 3) {
-      trio.innerHTML = three.map((p) => `<button type="button" data-open="${esc(p.slug)}" class="protected" aria-label="${esc(p.name)}"><img src="${esc(cover(p).thumb)}" alt="${esc(p.name)} photographed in Sri Lanka" width="${cover(p).w || 800}" height="${cover(p).h || 1000}" loading="lazy" decoding="async" draggable="false"><span class="cap"><strong>${esc(p.name)}</strong><span>${esc(price(p))}</span></span></button>`).join('');
+      trio.innerHTML = three.map((p) => `<button type="button" data-zoom="${esc(p.slug)}" class="protected" aria-label="${esc(p.name)}"><img src="${esc(cover(p).thumb)}" alt="${esc(p.name)} photographed in Sri Lanka" width="${cover(p).w || 800}" height="${cover(p).h || 1000}" loading="lazy" decoding="async" draggable="false"><span class="cap"><strong>${esc(p.name)}</strong><span>${esc(price(p))}</span></span></button>`).join('');
       wireCards(trio);
     }
     const potm = $('[data-home-potm]');
     const pick = (potm && byName(potm.dataset.pick)) || list.find((p) => p.featured) || list[0];
     if (potm && pick) {
-      $('.potm-photo', potm).innerHTML = `<img src="${esc(cover(pick).thumb)}" alt="${esc(pick.name)} photographed in Sri Lanka" width="${cover(pick).w || 800}" height="${cover(pick).h || 1000}" loading="lazy" decoding="async" draggable="false">`;
+      $('.potm-photo', potm).innerHTML = `<button type="button" class="potm-zoom" data-zoom="${esc(pick.slug)}" aria-label="${esc(pick.name)}: view full screen"><img src="${esc(cover(pick).thumb)}" alt="${esc(pick.name)} photographed in Sri Lanka" width="${cover(pick).w || 800}" height="${cover(pick).h || 1000}" loading="lazy" decoding="async" draggable="false"></button>`;
       $('.potm-photo', potm).classList.add('protected');
       $('[data-potm-when]', potm).textContent = new Date().toLocaleString('en-GB', { month: 'long', year: 'numeric' });
       $('[data-potm-title]', potm).textContent = pick.name;
@@ -848,7 +877,7 @@
     }
     const work = $('[data-home-work]');
     if (work) {
-      work.innerHTML = list.map((p) => `<button type="button" class="work-item protected" data-open="${esc(p.slug)}" aria-label="${esc(p.name)}"><img src="${esc(cover(p).thumb)}" alt="${esc(p.name)} photographed in Sri Lanka" width="${cover(p).w || 800}" height="${cover(p).h || 1000}" loading="lazy" decoding="async" draggable="false"><span class="tag">${esc(p.name)} <b>${esc(price(p))}</b></span></button>`).join('');
+      work.innerHTML = list.map((p) => `<button type="button" class="work-item protected" data-zoom="${esc(p.slug)}" aria-label="${esc(p.name)}"><img src="${esc(cover(p).thumb)}" alt="${esc(p.name)} photographed in Sri Lanka" width="${cover(p).w || 800}" height="${cover(p).h || 1000}" loading="lazy" decoding="async" draggable="false"><span class="tag">${esc(p.name)} <b>${esc(price(p))}</b></span></button>`).join('');
       wireCards(work);
     }
   }

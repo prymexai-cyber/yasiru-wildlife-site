@@ -23,10 +23,12 @@ PAGES = {
     'index.html': 'home', 'about.html': 'about', 'what-we-do.html': 'what', 'shop.html': 'shop',
     'contact.html': 'contact', 'checkout.html': 'shop', 'account.html': '',
     'expeditions.html': 'what', 'faq.html': '', 'shipping-returns.html': '', 'refund-policy.html': '',
-    'licensing.html': '', 'privacy-policy.html': '', 'terms.html': '',
+    'licensing.html': '', 'privacy-policy.html': '', 'terms.html': '', 'blog.html': 'blog',
+    'blog-yala-leopards.html': 'blog', 'blog-bundala-birding.html': 'blog', 'blog-minneriya-gathering.html': 'blog',
+    'blog-field-ethics.html': 'blog', 'blog-bird-camera-settings.html': 'blog',
 }
 NAV = [('home', 'index.html', 'Home'), ('about', 'about.html', 'About Us'), ('what', 'what-we-do.html', 'What We Do'),
-       ('shop', 'shop.html', 'Shop'), ('contact', 'contact.html', 'Contact Us')]
+       ('shop', 'shop.html', 'Shop'), ('blog', 'blog.html', 'Blog'), ('contact', 'contact.html', 'Contact Us')]
 
 WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.33 4.95L2.05 22l5.28-1.38a9.87 9.87 0 004.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2z"/></svg>'
 
@@ -115,13 +117,14 @@ def stamp(path):
     return hashlib.sha1(open(path, 'rb').read()).hexdigest()[:8]
 
 
-def head_assets(page):
+def head_assets(page, body=''):
     css = 'assets/css/home.min.css' if page == 'index.html' else 'assets/css/site.min.css'
     hero = ''
-    if page == 'index.html':
-        s = SIZES['changeable-hawk-eagle']
-        hero = (f'\n<link rel="preload" as="image" href="assets/photos/changeable-hawk-eagle-960.webp" '
-                f'imagesrcset="{srcset("changeable-hawk-eagle")}" imagesizes="(max-width: 900px) 90vw, 44vw" fetchpriority="high">')
+    # the full-screen banner photo (Pexels CDN) is the largest thing on screen: connect early and load it first
+    m = re.search(r'<img class="(?:pban-img|vhero-media)" src="([^"]+)" srcset="([^"]+)" sizes="([^"]+)"', body)
+    if m:
+        hero = ('\n<link rel="preconnect" href="https://images.pexels.com">'
+                f'\n<link rel="preload" as="image" href="{m.group(1)}" imagesrcset="{m.group(2)}" imagesizes="{m.group(3)}" fetchpriority="high">')
     return (f'''<link rel="icon" type="image/svg+xml" href="assets/img/logo-mark.svg">
 <link rel="preload" href="assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{css}?v={stamp(css) if os.path.exists(css) else '0'}">{hero}
@@ -210,7 +213,7 @@ def process(page):
         s = re.sub(r'\s*<script async src="https://pagead2[^>]*>\s*</script>\n', '\n', s, flags=re.S)
         s = s.replace('</head>', '<!-- @head -->\n<!-- /@head -->\n</head>')
     i = s.index('<!-- @head -->'); j = s.index('<!-- /@head -->') + len('<!-- /@head -->')
-    s = s[:i] + '<!-- @head -->\n' + head_assets(page) + '\n<!-- /@head -->' + s[j:]
+    s = s[:i] + '<!-- @head -->\n' + head_assets(page, s[j:]) + '\n<!-- /@head -->' + s[j:]
     # body: scripts at the end are now one deferred bundle in <head>
     s = re.sub(r'<script src="assets/js/main\.js[^"]*"></script>\n<script src="yashwild\.js[^"]*"></script>\n<script src="assets/js/shop\.js[^"]*"></script>\n', '', s)
     s = re.sub(r'<div class="cursor-ring"[^>]*></div>\n<div class="cursor-dot"[^>]*></div>\n', '', s)
@@ -257,7 +260,7 @@ def process(page):
 
 
 def bundle():
-    css_common = ['assets/css/fonts.css', 'assets/css/style.css', 'assets/css/shop.css', 'assets/css/v3.css', 'assets/css/v4.css', 'assets/css/v5.css', 'assets/css/v6.css']
+    css_common = ['assets/css/fonts.css', 'assets/css/style.css', 'assets/css/shop.css', 'assets/css/v3.css', 'assets/css/v4.css', 'assets/css/v5.css', 'assets/css/v6.css', 'assets/css/v7.css']
     css_home = css_common[:3] + ['assets/css/home.css'] + css_common[3:]
     for out, files in (('assets/css/site.min.css', css_common), ('assets/css/home.min.css', css_home)):
         src = '\n'.join(open(f).read() for f in files)

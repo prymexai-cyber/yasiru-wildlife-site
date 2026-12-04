@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 """Writes the information pages (FAQ, policies, licensing, expeditions). Edit the text here, then run
    python3 tools/pages.py && python3 tools/build.py"""
-import os
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from stock import banner, img as stock_img
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 UPDATED = '4 December 2026'
 EMAIL = 'ceo@yasirugunasinghe.space'
 WA = 'https://wa.me/94740875089'
+
+
+BANNER = {'faq.html': 'forest-path', 'shipping-returns.html': 'elephants-river', 'refund-policy.html': 'misty-forest',
+          'licensing.html': 'kingfishers', 'privacy-policy.html': 'rock-fortress', 'terms.html': 'elephants-feeding',
+          'expeditions.html': 'jeep-grassland'}
 
 
 def page(file, title, desc, eyebrow, h1, lede, body, data_page=''):
@@ -31,11 +38,10 @@ def page(file, title, desc, eyebrow, h1, lede, body, data_page=''):
 </div>
 <!-- /@header -->
 
+{banner(BANNER.get(file, 'forest-path'), eyebrow, h1, lede)}
+
 <main class="info-page">
   <div class="wrap">
-    <p class="eyebrow-line">{eyebrow}</p>
-    <h1>{h1}</h1>
-    <p class="lede">{lede}</p>
 {body}
     <p class="updated">Last updated {UPDATED}</p>
   </div>
@@ -175,7 +181,8 @@ page('terms.html', 'Terms & Conditions', 'The terms for using yasirugunasinghe.s
 # ---------------------------------------------------------------- Expeditions
 def trip(img, w, h, alt, name, where, season, see, msg):
     from urllib.parse import quote
-    return f'''      <article class="trip"><img src="assets/photos/{img}-960.webp" alt="{alt}" width="{w}" height="{h}" loading="lazy">
+    pic = stock_img(img, sizes='(max-width: 900px) 100vw, 33vw', widths=(640, 960), default=960) if not w else f'<img src="assets/photos/{img}-960.webp" alt="{alt}" width="{w}" height="{h}" loading="lazy">'
+    return f'''      <article class="trip">{pic}
         <div class="trip-body"><h3>{name}</h3><p>{where}</p>
           <dl><dt>Best season</dt><dd>{season}</dd><dt>Highlights</dt><dd>{see}</dd><dt>Length</dt><dd>1–3 days</dd><dt>Price</dt><dd>On request</dd></dl>
           <a class="btn primary" href="{WA}?text={quote(msg)}" target="_blank" rel="noopener">Ask for dates &amp; price</a></div></article>'''
@@ -183,9 +190,9 @@ def trip(img, w, h, alt, name, where, season, see, msg):
 page('expeditions.html', 'Expeditions', 'Small private wildlife photography expeditions in Sri Lanka with Yasiru Gunasinghe: Yala leopards, Wilpattu villus and the Minneriya elephant gathering. Seasons, what is included and how to book.',
  'Expeditions', 'Photograph wild Sri Lanka with a local photographer', 'Small private trips, never more than four photographers to a jeep, planned around the best light and the seasons of each park. I know where the animals move and how to wait for them without disturbing them.', f'''
     <div class="trip-grid">
-{trip('grey-heron', 1228, 1600, 'Grey Heron in the reeds at Bundala National Park', 'Yala National Park', 'Southeast coast. Leopards, sloth bears, elephants, crocodiles and birds of the dry zone.', 'February – July', 'Leopard, sloth bear, elephant', 'Hello Yasiru, I would like to know the dates and price for a Yala photography expedition.')}
-{trip('oriental-darters-pair', 1081, 1600, 'Two Oriental Darters at Bundala National Park', 'Wilpattu National Park', "Sri Lanka's largest park, with natural lakes (villus), quiet forest roads and far fewer jeeps.", 'February – October', 'Leopard, sloth bear, painted stork', 'Hello Yasiru, I would like to know the dates and price for a Wilpattu photography expedition.')}
-{trip('dimbulagala-mountain-view', 1488, 992, 'Dimbulagala mountain above the lake, Sri Lanka', 'Minneriya &amp; Kaudulla', 'The Gathering: hundreds of wild elephants come to the shrinking tank in the dry season.', 'July – October', 'Elephant herds, wetland birds', 'Hello Yasiru, I would like to know the dates and price for a Minneriya elephant gathering expedition.')}
+{trip('leopard-branch', 0, 0, '', 'Yala National Park', 'Southeast coast. Leopards, sloth bears, elephants, crocodiles and birds of the dry zone.', 'February – July', 'Leopard, sloth bear, elephant', 'Hello Yasiru, I would like to know the dates and price for a Yala photography expedition.')}
+{trip('forest-path', 0, 0, '', 'Wilpattu National Park', "Sri Lanka's largest park, with natural lakes (villus), quiet forest roads and far fewer jeeps.", 'February – October', 'Leopard, sloth bear, painted stork', 'Hello Yasiru, I would like to know the dates and price for a Wilpattu photography expedition.')}
+{trip('elephants-grassland', 0, 0, '', 'Minneriya &amp; Kaudulla', 'The Gathering: hundreds of wild elephants come to the shrinking tank in the dry season.', 'July – October', 'Elephant herds, wetland birds', 'Hello Yasiru, I would like to know the dates and price for a Minneriya elephant gathering expedition.')}
     </div>
     <div class="info-note"><strong>Prices and dates:</strong> every trip is planned for you, so prices depend on the park, the number of days and people, and where you stay. Send a message with your dates and group size and you will get a written quote within a day. Yala Block 1 usually closes for about two months each year in the dry season (around September–October); I will suggest the best alternative if your dates fall then.</div>
     <h2>What is included</h2>

@@ -9,8 +9,10 @@
 <!-- @head -->
 <link rel="icon" type="image/svg+xml" href="assets/img/logo-mark.svg">
 <link rel="preload" href="assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.min.css?v=5c0d2b35">
-<script defer src="assets/js/app.min.js?v=35f78783"></script>
+<link rel="stylesheet" href="assets/css/site.min.css?v=a22bd9e8">
+<link rel="preconnect" href="https://images.pexels.com">
+<link rel="preload" as="image" href="https://images.pexels.com/photos/33130315/pexels-photo-33130315.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280&amp;fm=webp" imagesrcset="https://images.pexels.com/photos/33130315/pexels-photo-33130315.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=640&amp;fm=webp 640w, https://images.pexels.com/photos/33130315/pexels-photo-33130315.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=960&amp;fm=webp 960w, https://images.pexels.com/photos/33130315/pexels-photo-33130315.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280&amp;fm=webp 1280w, https://images.pexels.com/photos/33130315/pexels-photo-33130315.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920&amp;fm=webp 1920w, https://images.pexels.com/photos/33130315/pexels-photo-33130315.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=2560&amp;fm=webp 2560w" imagesizes="100vw" fetchpriority="high">
+<script defer src="assets/js/app.min.js?v=415cef96"></script>
 <!-- /@head -->
 </head>
 <body data-whatsapp-number="94740875089">
@@ -25,7 +27,7 @@
       <span class="logo-mark"><img src="assets/img/logo-mark.svg" alt="" width="42" height="42"></span>
       <span class="brand-name">Yasiru Gunasinghe <span>Wildlife Photography</span></span>
     </a>
-    <nav aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="about.html" class="active" aria-current="page">About Us</a></li><li><a href="what-we-do.html">What We Do</a></li><li><a href="shop.html">Shop</a></li><li><a href="contact.html">Contact Us</a></li></ul></nav>
+    <nav aria-label="Main"><ul><li><a href="index.html">Home</a></li><li><a href="about.html" class="active" aria-current="page">About Us</a></li><li><a href="what-we-do.html">What We Do</a></li><li><a href="shop.html">Shop</a></li><li><a href="blog.html">Blog</a></li><li><a href="contact.html">Contact Us</a></li></ul></nav>
     <a href="https://wa.me/94740875089?text=Hello%20Yasiru%2C%20I%27d%20like%20to%20ask%20about%20your%20wildlife%20photography." class="btn small primary nav-cta" target="_blank" rel="noopener">Enquire</a>
     <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span></button>
   </div>
@@ -34,17 +36,17 @@
 <!-- /@header -->
 
 <!-- ============================================================
-     PAGE HERO — EDIT: banner image, eyebrow, headline
+     PAGE BANNER — the photo is set in tools/stock.py; edit the words here
      ============================================================ -->
-<section class="phero">
-  <div class="wrap phero-grid">
-    <div class="phero-text">
-      <p class="v3-label">The photographer</p>
-      <h1 class="phero-title">The story <em>behind the lens.</em></h1>
-      <p class="phero-sub">Every photograph starts with a long, quiet wait in the forests and wetlands of Sri Lanka.</p>
-    </div>
-    <figure class="phero-photo frame"><img src="assets/photos/yasiru-portrait-822.webp" srcset="assets/photos/yasiru-portrait-480.webp 480w, assets/photos/yasiru-portrait-720.webp 720w, assets/photos/yasiru-portrait-822.webp 822w" sizes="100vw" alt="Portrait of wildlife photographer Yasiru Gunasinghe" width="822" height="1048" loading="lazy" decoding="async" style="object-position:50% 20%;"></figure>
+<section class="pban">
+  <img class="pban-img" src="https://images.pexels.com/photos/33130315/pexels-photo-33130315.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280&amp;fm=webp" srcset="https://images.pexels.com/photos/33130315/pexels-photo-33130315.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=640&amp;fm=webp 640w, https://images.pexels.com/photos/33130315/pexels-photo-33130315.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=960&amp;fm=webp 960w, https://images.pexels.com/photos/33130315/pexels-photo-33130315.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280&amp;fm=webp 1280w, https://images.pexels.com/photos/33130315/pexels-photo-33130315.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920&amp;fm=webp 1920w, https://images.pexels.com/photos/33130315/pexels-photo-33130315.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=2560&amp;fm=webp 2560w" sizes="100vw" alt="A Sri Lankan leopard moving along a tree branch" width="3600" height="2400" fetchpriority="high" style="object-position:50% 45%;">
+  <div class="wrap pban-in">
+    <p class="pban-label">The photographer</p>
+    <h1 class="pban-title">The story <em>behind the lens.</em></h1>
+    <p class="pban-sub">Every photograph starts with a long, quiet wait in the forests and wetlands of Sri Lanka.</p>
   </div>
+  <span class="pban-credit">Photo: <a href="https://www.pexels.com/photo/33130315/" target="_blank" rel="noopener">Rajee Kumar / Pexels</a></span>
+  <span class="pban-down" aria-hidden="true"></span>
 </section>
 
 <!-- ============================================================
@@ -82,13 +84,6 @@
           </a>
         </div>
       </div>
-    </div>
-
-    <div class="ab-stats">
-      <div><strong>14290</strong><span>WNPS membership ID</span></div>
-      <div><strong>40+</strong><span>Reserves documented</span></div>
-      <div><strong>120+</strong><span>Species photographed</span></div>
-      <div><strong>100%</strong><span>Natural light, no baiting</span></div>
     </div>
 
     <div class="ab-wnps">
