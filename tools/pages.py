@@ -181,7 +181,7 @@ page('terms.html', 'Terms & Conditions', 'The terms for using yasirugunasinghe.s
 # ---------------------------------------------------------------- Expeditions
 def trip(img, w, h, alt, name, where, season, see, msg):
     from urllib.parse import quote
-    pic = stock_img(img, sizes='(max-width: 900px) 100vw, 33vw', widths=(640, 960), default=960) + f'<small class="trip-cr" style="padding-left:18px">{credit_text(img)}</small>' if not w else f'<img src="assets/photos/{img}-960.webp" alt="{alt}" width="{w}" height="{h}" loading="lazy">'
+    pic = stock_img(img, sizes='(max-width: 900px) 100vw, 33vw', widths=(640, 960), default=960) if not w else f'<img src="assets/photos/{img}-960.webp" alt="{alt}" width="{w}" height="{h}" loading="lazy">'
     return f'''      <article class="trip">{pic}
         <div class="trip-body"><h3>{name}</h3><p>{where}</p>
           <dl><dt>Best season</dt><dd>{season}</dd><dt>Highlights</dt><dd>{see}</dd><dt>Length</dt><dd>1–3 days</dd><dt>Price</dt><dd>On request</dd></dl>

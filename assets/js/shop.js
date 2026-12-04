@@ -119,11 +119,13 @@
   // Order of photographs everywhere on the site: these lead, these go last, the rest keep the store order.
   const LEAD = ['changeable hawk eagle', 'black swan', 'common myna', 'oriental darters', 'oriental darter', 'white pekin duck', 'red vented bulbul'];
   const LAST = ['grey heron', 'eurasian spoonbill'];
+  // Taken off the website for now (new photos coming). Remove a name here to show it again.
+  const HIDE = ['eurasian spoonbill', 'green bee eater', 'common myna', 'house sparrow', 'palm squirrel', 'red vented bulbul'];
   function ordered(data) {
     if (!data || !data.products) return data;
     const key = (p) => String(p.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     const rank = (p) => { const k = key(p); const a = LEAD.indexOf(k); if (a >= 0) return a; const b = LAST.indexOf(k); return b >= 0 ? 1000 + b : 100; };
-    data.products = data.products.map((p, i) => [p, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map((x) => x[0]);
+    data.products = data.products.filter((p) => !HIDE.includes(key(p))).map((p, i) => [p, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map((x) => x[0]);
     return data;
   }
   const findProduct = (cat, slug) => cat && cat.products.find((p) => p.slug === slug);

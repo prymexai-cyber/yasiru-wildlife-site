@@ -202,7 +202,7 @@ def shell(file, title, desc, og, main, data_page='blog'):
 
 
 def card(p):
-    return (f'<a class="post-card" href="{p["slug"]}.html"><span class="post-media">{img(p["cover"], sizes="(max-width: 900px) 100vw, 33vw", widths=(640, 960, 1280), default=960)}<small class="post-cr">{credit_text(p["cover"])}</small></span>'
+    return (f'<a class="post-card" href="{p["slug"]}.html"><span class="post-media">{img(p["cover"], sizes="(max-width: 900px) 100vw, 33vw", widths=(640, 960, 1280), default=960)}</span>'
             f'<div><small>{p["tag"]} · {max(2, round(words(p["body"]) / 220))} min read</small><h3>{html.escape(p["title"])}</h3><p>{html.escape(p["summary"])}</p><b>Read the story &rarr;</b></div></a>')
 
 

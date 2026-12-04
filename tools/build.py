@@ -64,7 +64,7 @@ SOCIAL = '''<div class="ft-social">
 
 
 def footer(video_credit):
-    credit = f'<br><span class="ft-credit">{video_credit}</span>' if video_credit else ''
+    credit = ''  # no third-party credits shown on the site
     return f'''<footer class="ft">
   <div class="wrap">
     <div class="ft-top">

@@ -64,7 +64,6 @@ def banner(key, label, title, sub='', pos=None):
     <h1 class="pban-title">{title}</h1>
     {f'<p class="pban-sub">{sub}</p>' if sub else ''}
   </div>
-  <span class="pban-credit">{credit(key)}</span>
   <span class="pban-down" aria-hidden="true"></span>
 </section>'''
 
