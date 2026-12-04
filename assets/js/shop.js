@@ -120,7 +120,7 @@
   const LEAD = ['changeable hawk eagle', 'black swan', 'common myna', 'oriental darters', 'oriental darter', 'white pekin duck', 'red vented bulbul'];
   const LAST = ['grey heron', 'eurasian spoonbill'];
   // Taken off the website for now (new photos coming). Remove a name here to show it again.
-  const HIDE = ['eurasian spoonbill', 'green bee eater', 'common myna', 'house sparrow', 'palm squirrel', 'red vented bulbul'];
+  const HIDE = ['eurasian spoonbill', 'green bee eater', 'house sparrow', 'palm squirrel', 'red vented bulbul'];
   function ordered(data) {
     if (!data || !data.products) return data;
     const key = (p) => String(p.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
