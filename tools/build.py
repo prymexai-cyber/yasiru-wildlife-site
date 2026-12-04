@@ -243,7 +243,8 @@ def process(page):
         fig = fm.group(0)
         if 'cine-slide on' in fig:
             # the first photograph is the largest thing on screen: load it at once, first
-            return re.sub(r'(<img class="cine-photo"[^>]*?) loading="lazy"', r'\1 fetchpriority="high"', fig.replace(' fetchpriority="high"', ''))
+            fig = re.sub(r'(<img class="cine-photo"[^>]*?) loading="lazy"', r'\1 fetchpriority="high"', fig.replace(' fetchpriority="high"', ''))
+            return re.sub(r'(<img class="cine-photo"[^>]*?) decoding="async"', r'\1', fig)
         # only real src/srcset attributes (a space before them), so running the build again changes nothing
         return fig.replace(' srcset="', ' data-srcset="').replace(' src="', ' data-src="')
     s = re.sub(r'<figure class="cine-slide[^"]*"[^>]*>.*?</figure>', defer_slide, s, flags=re.S)

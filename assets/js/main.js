@@ -151,14 +151,15 @@
       slides.forEach((s, k) => s.classList.toggle('on', k === i));
       ticks.forEach((t, k) => { t.classList.toggle('on', k === i); t.classList.toggle('done', k < i); });
       const t = ticks[i];
-      if (t) { const bar = t.firstChild; bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+      // restart the progress bar (skipped on the first paint, so the page does not do extra layout work while loading)
+      if (t && root.classList.contains('started')) { const bar = t.firstChild; bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
       const s = slides[i];
       wake(s);
       if (pageLoaded) wake(slides[(i + 1) % slides.length]);
       if (num) num.textContent = String(i + 1).padStart(2, '0');
       if (title) title.textContent = s.dataset.title || '';
       if (place) place.textContent = s.dataset.place || '';
-      if (cap) { cap.classList.remove('swap'); void cap.offsetWidth; cap.classList.add('swap'); }
+      if (cap && root.classList.contains('started')) { cap.classList.remove('swap'); void cap.offsetWidth; cap.classList.add('swap'); }
     }
     function schedule(ms) { clearTimeout(timer); if (reduced) return; started = Date.now(); left = ms; timer = setTimeout(() => go(i + 1), ms); }
     function go(k) { root.classList.add('started'); i = (k + slides.length) % slides.length; paint(); schedule(DUR); }

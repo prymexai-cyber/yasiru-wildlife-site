@@ -821,7 +821,7 @@
     const latest = $('[data-home-latest]');
     if (latest && list[0]) {
       const p = byName(latest.dataset.pick) || list[0];
-      latest.innerHTML = `<img src="${esc(cover(p).thumb)}" alt=""><span><small>New in the shop</small><strong>${esc(p.name)}</strong><b>${esc(price(p))}</b></span>`;
+      latest.innerHTML = `<img src="${esc(cover(p).thumb)}" alt="" width="80" height="100" loading="lazy"><span><small>New in the shop</small><strong>${esc(p.name)}</strong><b>${esc(price(p))}</b></span>`;
       latest.classList.add('ready');
       latest.addEventListener('click', () => openProduct(p.slug));
     }
@@ -830,13 +830,13 @@
     const picked = wanted.map((n) => list.find((p) => p.name.trim().toLowerCase() === n)).filter(Boolean);
     const three = (picked.length === 3 ? picked : picked.concat(list.filter((p) => !picked.includes(p)))).slice(0, 3);
     if (three.length === 3) {
-      trio.innerHTML = three.map((p) => `<button type="button" data-open="${esc(p.slug)}" class="protected" aria-label="${esc(p.name)}"><img src="${esc(cover(p).thumb)}" alt="${esc(p.name)}" loading="lazy" draggable="false"><span class="cap"><strong>${esc(p.name)}</strong><span>${esc(price(p))}</span></span></button>`).join('');
+      trio.innerHTML = three.map((p) => `<button type="button" data-open="${esc(p.slug)}" class="protected" aria-label="${esc(p.name)}"><img src="${esc(cover(p).thumb)}" alt="${esc(p.name)} photographed in Sri Lanka" width="${cover(p).w || 800}" height="${cover(p).h || 1000}" loading="lazy" decoding="async" draggable="false"><span class="cap"><strong>${esc(p.name)}</strong><span>${esc(price(p))}</span></span></button>`).join('');
       wireCards(trio);
     }
     const potm = $('[data-home-potm]');
     const pick = (potm && byName(potm.dataset.pick)) || list.find((p) => p.featured) || list[0];
     if (potm && pick) {
-      $('.potm-photo', potm).innerHTML = `<img src="${esc(cover(pick).full || cover(pick).thumb)}" alt="${esc(pick.name)}" draggable="false">`;
+      $('.potm-photo', potm).innerHTML = `<img src="${esc(cover(pick).thumb)}" alt="${esc(pick.name)} photographed in Sri Lanka" width="${cover(pick).w || 800}" height="${cover(pick).h || 1000}" loading="lazy" decoding="async" draggable="false">`;
       $('.potm-photo', potm).classList.add('protected');
       $('[data-potm-when]', potm).textContent = new Date().toLocaleString('en-GB', { month: 'long', year: 'numeric' });
       $('[data-potm-title]', potm).textContent = pick.name;
@@ -848,7 +848,7 @@
     }
     const work = $('[data-home-work]');
     if (work) {
-      work.innerHTML = list.map((p) => `<button type="button" class="work-item protected" data-open="${esc(p.slug)}" aria-label="${esc(p.name)}"><img src="${esc(cover(p).thumb)}" alt="${esc(p.name)}" loading="lazy" draggable="false"><span class="tag">${esc(p.name)} <b>${esc(price(p))}</b></span></button>`).join('');
+      work.innerHTML = list.map((p) => `<button type="button" class="work-item protected" data-open="${esc(p.slug)}" aria-label="${esc(p.name)}"><img src="${esc(cover(p).thumb)}" alt="${esc(p.name)} photographed in Sri Lanka" width="${cover(p).w || 800}" height="${cover(p).h || 1000}" loading="lazy" decoding="async" draggable="false"><span class="tag">${esc(p.name)} <b>${esc(price(p))}</b></span></button>`).join('');
       wireCards(work);
     }
   }

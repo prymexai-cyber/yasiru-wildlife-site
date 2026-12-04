@@ -102,4 +102,4 @@ img{height:auto;}
 .steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--green-deep);color:#fff;font-size:12px;display:grid;place-items:center;font-family:var(--mono);}
 
 /* home banner: the first photograph shows at once (no fade-in), so it paints as early as possible */
-.cine:not(.started) .cine-slide.on .cine-photo{opacity:1;transform:none;transition:none;animation:none;}
+.cine:not(.started) .cine-slide.on .cine-photo{opacity:1!important;transform:none!important;transition:none!important;animation:none!important;}
