@@ -121,7 +121,7 @@ def head_assets(page):
     if page == 'index.html':
         s = SIZES['changeable-hawk-eagle']
         hero = (f'\n<link rel="preload" as="image" href="assets/photos/changeable-hawk-eagle-960.webp" '
-                f'imagesrcset="{srcset("changeable-hawk-eagle")}" imagesizes="(max-width: 900px) 100vw, 44vw" fetchpriority="high">')
+                f'imagesrcset="{srcset("changeable-hawk-eagle")}" imagesizes="(max-width: 900px) 90vw, 44vw" fetchpriority="high">')
     return (f'''<link rel="icon" type="image/svg+xml" href="assets/img/logo-mark.svg">
 <link rel="preload" href="assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{css}?v={stamp(css) if os.path.exists(css) else '0'}">{hero}
@@ -136,7 +136,7 @@ def srcset(slug):
 def sizes_for(context, attrs):
     own = attrs.get('class', '').lower()
     if 'cine-blur' in own: return None
-    if 'cine-photo' in own: return '(max-width: 900px) 100vw, 44vw'
+    if 'cine-photo' in own: return '(max-width: 900px) 90vw, 44vw'
     # the nearest class names written before the photo tell where it sits
     near = ' '.join(re.findall(r'class="([^"]*)"', context)[-2:])
     c = (own + ' ' + near).lower()
