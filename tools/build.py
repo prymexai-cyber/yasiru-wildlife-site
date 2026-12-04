@@ -1,0 +1,280 @@
+#!/usr/bin/env python3
+"""Site build for yasirugunasinghe.space (GitHub Pages, no server).
+
+Run from the repo root:   python3 tools/build.py
+It is safe to run again and again. It:
+  1. puts the same header, footer and <head> assets on every page (between <!-- @x --> markers),
+  2. turns <img src="assets/photos/src/NAME.jpg"> or a known photo name into fast WebP <img srcset>,
+  3. bundles + minifies CSS and JS (esbuild) and stamps a cache-busting version on the links.
+Photos: put a JPEG in assets/photos/src/, run  NODE_PATH=... node tools/images.js, then this script.
+"""
+import hashlib, html, json, os, re, subprocess, sys
+from datetime import date
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT)
+ESBUILD = os.environ.get('ESBUILD', '/home/claude/tn/node_modules/.bin/esbuild')
+SIZES = json.load(open('tools/photo-sizes.json'))
+OLD = {k: v for k, v in json.load(open('tools/photo-names.json')).items()}
+WA = '94740875089'
+
+PAGES = {
+    # file: (nav key, title used for active state)
+    'index.html': 'home', 'about.html': 'about', 'what-we-do.html': 'what', 'shop.html': 'shop',
+    'contact.html': 'contact', 'checkout.html': 'shop', 'account.html': '',
+    'expeditions.html': 'what', 'faq.html': '', 'shipping-returns.html': '', 'refund-policy.html': '',
+    'licensing.html': '', 'privacy-policy.html': '', 'terms.html': '',
+}
+NAV = [('home', 'index.html', 'Home'), ('about', 'about.html', 'About Us'), ('what', 'what-we-do.html', 'What We Do'),
+       ('shop', 'shop.html', 'Shop'), ('contact', 'contact.html', 'Contact Us')]
+
+WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.33 4.95L2.05 22l5.28-1.38a9.87 9.87 0 004.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2z"/></svg>'
+
+
+def wa_link(msg):
+    from urllib.parse import quote
+    return f'https://wa.me/{WA}?text={quote(msg)}'
+
+
+def header(active):
+    items = ''.join(f'<li><a href="{href}"{" class=\"active\" aria-current=\"page\"" if key == active else ""}>{label}</a></li>' for key, href, label in NAV)
+    return f'''<header>
+  <div class="navbar glass">
+    <a href="index.html" class="brand" aria-label="Yasiru Gunasinghe Wildlife Photography, home">
+      <span class="logo-mark"><img src="assets/img/logo-mark.svg" alt="" width="42" height="42"></span>
+      <span class="brand-name">Yasiru Gunasinghe <span>Wildlife Photography</span></span>
+    </a>
+    <nav aria-label="Main"><ul>{items}</ul></nav>
+    <a href="{html.escape(wa_link("Hello Yasiru, I'd like to ask about your wildlife photography."))}" class="btn small primary nav-cta" target="_blank" rel="noopener">Enquire</a>
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span></button>
+  </div>
+</header>
+<div class="mobile-menu" id="mobileMenu" hidden></div>'''
+
+
+SOCIAL = '''<div class="ft-social">
+          <a href="https://www.facebook.com/yasirugunasinghewildlife" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8.5V6.8c0-.8.5-1 .9-1H17V2.1L14.2 2C11 2 10.3 4.4 10.3 6v2.5H8V12h2.3v10H14V12h2.8l.4-3.5H14z"/></svg></a>
+          <a href="https://www.tiktok.com/@yasirunethshan3" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 2h-3.3v13.2a2.9 2.9 0 11-2.9-2.9c.3 0 .6 0 .9.1V9a6.3 6.3 0 105.3 6.2V8.6A7.9 7.9 0 0021 10V6.7a4.6 4.6 0 01-4.4-4.7z"/></svg></a>
+          <a href="https://www.instagram.com/Yasiru_Gunasinghe" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg></a>
+          <a href="https://www.behance.net/yasiruphotogr" target="_blank" rel="noopener" aria-label="Behance"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.2 11.4c.9-.4 1.5-1.2 1.5-2.4C9.7 6.9 8.2 6 6 6H1v12h5.2c2.3 0 4.2-1.1 4.2-3.5 0-1.5-.8-2.6-2.2-3.1zM3.6 8.1h2.1c.8 0 1.6.2 1.6 1.2 0 .9-.6 1.3-1.5 1.3H3.6V8.1zm2.3 7.8H3.6v-3.1h2.4c1 0 1.7.4 1.7 1.6 0 1.1-.8 1.5-1.8 1.5zM15.5 7.2h5v1.2h-5zM23 14c0-2.6-1.5-4.7-4.2-4.7-2.6 0-4.4 2-4.4 4.6 0 2.7 1.7 4.5 4.4 4.5 2 0 3.4-.9 4-2.9h-2.1c-.2.7-1.1 1.1-1.8 1.1-1.3 0-2-.8-2-2.1H23V14zm-6.1-1c.1-1.1.8-1.8 1.9-1.8 1.1 0 1.7.7 1.8 1.8h-3.7z"/></svg></a>
+          <a href="https://wa.me/94740875089" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.33 4.95L2.05 22l5.28-1.38a9.87 9.87 0 004.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2z"/></svg></a>
+        </div>'''
+
+
+def footer(video_credit):
+    credit = f'<br><span class="ft-credit">{video_credit}</span>' if video_credit else ''
+    return f'''<footer class="ft">
+  <div class="wrap">
+    <div class="ft-top">
+      <div class="ft-mark"><img class="ft-logo" src="assets/img/logo-mark-light.svg" alt="" width="64" height="64" loading="lazy">Yasiru Gunasinghe <span>Wildlife Photography</span></div>
+    </div>
+    <div class="ft-grid">
+      <div class="ft-about">
+        <p>Wild Sri Lanka, photographed with patience, natural light and respect for every animal. Full-resolution digital art for collectors around the world. Fine art prints are coming soon.</p>
+        {SOCIAL}
+      </div>
+      <div class="footer-col">
+        <h2 class="ft-h">Explore</h2>
+        <a href="shop.html">Shop digital art</a>
+        <a href="expeditions.html">Expeditions</a>
+        <a href="licensing.html">Licensing</a>
+        <a href="account.html">My account &amp; orders</a>
+      </div>
+      <div class="footer-col">
+        <h2 class="ft-h">Help</h2>
+        <a href="faq.html">FAQ</a>
+        <a href="shipping-returns.html">Shipping &amp; Returns</a>
+        <a href="refund-policy.html">Refund Policy</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="terms.html">Terms &amp; Conditions</a>
+      </div>
+      <div class="footer-col">
+        <h2 class="ft-h">Get in touch</h2>
+        <a href="https://wa.me/94740875089" target="_blank" rel="noopener">WhatsApp (Sri Lanka) +94 74 087 5089</a>
+        <a href="https://wa.me/14028087890" target="_blank" rel="noopener">WhatsApp (USA) +1 (402) 808-7890</a>
+        <a href="mailto:ceo@yasirugunasinghe.space">ceo@yasirugunasinghe.space</a>
+      </div>
+    </div>
+    <div class="ft-partners">
+      <span class="ft-plabel">Member &amp; gear</span>
+      <div class="ft-partner">
+        <img src="assets/photos/wnps-logo-386.webp" alt="Wildlife &amp; Nature Protection Society logo" width="386" height="430" loading="lazy">
+        <div class="pw"><b>Wildlife &amp; Nature Protection Society</b>Official member, No. 14290</div>
+      </div>
+      <div class="ft-partner">
+        <span class="canon-badge has-logo"><img src="canon-logo.png" alt="Canon" width="348" height="76" loading="lazy"></span>
+        <div class="pw"><b>Shot on Canon</b></div>
+      </div>
+    </div>
+    <div class="footer-note">&copy; <span class="js-year">{date.today().year}</span> Yasiru Gunasinghe Wildlife Photography. All images protected; unauthorised reproduction prohibited.{credit}</div>
+  </div>
+</footer>'''
+
+
+def stamp(path):
+    return hashlib.sha1(open(path, 'rb').read()).hexdigest()[:8]
+
+
+def head_assets(page):
+    css = 'assets/css/home.min.css' if page == 'index.html' else 'assets/css/site.min.css'
+    hero = ''
+    if page == 'index.html':
+        s = SIZES['changeable-hawk-eagle']
+        hero = (f'\n<link rel="preload" as="image" href="assets/photos/changeable-hawk-eagle-960.webp" '
+                f'imagesrcset="{srcset("changeable-hawk-eagle")}" imagesizes="(max-width: 900px) 100vw, 44vw" fetchpriority="high">')
+    return (f'''<link rel="icon" type="image/svg+xml" href="assets/img/logo-mark.svg">
+<link rel="preload" href="assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{css}?v={stamp(css) if os.path.exists(css) else '0'}">{hero}
+<script defer src="assets/js/app.min.js?v={stamp('assets/js/app.min.js') if os.path.exists('assets/js/app.min.js') else '0'}"></script>''')
+
+
+def srcset(slug):
+    s = SIZES[slug]
+    return ', '.join(f'assets/photos/{slug}-{w}.webp {w}w' for w in s['widths'])
+
+
+def sizes_for(context, attrs):
+    own = attrs.get('class', '').lower()
+    if 'cine-blur' in own: return None
+    if 'cine-photo' in own: return '(max-width: 900px) 100vw, 44vw'
+    # the nearest class names written before the photo tell where it sits
+    near = ' '.join(re.findall(r'class="([^"]*)"', context)[-2:])
+    c = (own + ' ' + near).lower()
+    if 'cine-blur' in c: return None
+    if 'cine-photo' in c: return '(max-width: 900px) 100vw, 44vw'
+    if any(k in c for k in ('trio', 'explore', 'tile', 'yw-card', 'static-card')): return '(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw'
+    if any(k in c for k in ('feature', 'closing', 'phero', 'page-hero', 'hero')): return '100vw'
+    if 'way' in c: return '(max-width: 900px) 100vw, 60vw'
+    return '(max-width: 900px) 100vw, 50vw'
+
+
+def parse_attrs(tag):
+    return {m.group(1): html.unescape(m.group(3)) for m in re.finditer(r'([\w-]+)=(["\'])(.*?)\2', tag)}
+
+
+def build_img(tag, context):
+    a = parse_attrs(tag)
+    if 'data-src' in a and 'src' not in a:
+        return tag
+    src = a.get('src', '')
+    slug = None
+    name = os.path.basename(src.replace('%20', ' '))
+    if name in OLD: slug = OLD[name]
+    m = re.match(r'assets/photos/(?:src/)?([a-z0-9-]+?)(?:-\d+)?\.(?:jpg|webp)$', src)
+    if m and m.group(1) in SIZES: slug = m.group(1)
+    if not slug: return tag
+    s = SIZES[slug]
+    sz = sizes_for(context, a)
+    small = min(s['widths'])
+    if a.get('data-size') == 'small' or slug == 'wnps-logo':
+        sz = None
+    mid = 960 if 960 in s['widths'] else max(s['widths'])
+    a['src'] = f'assets/photos/{slug}-{small if sz is None else mid}.webp'
+    if sz:
+        a['srcset'] = srcset(slug)
+        a['sizes'] = sz
+    else:
+        a.pop('srcset', None); a.pop('sizes', None)
+    a['width'] = str(s['w']); a['height'] = str(s['h'])
+    a.setdefault('decoding', 'async')
+    a.setdefault('loading', 'lazy')
+    order = ['class', 'src', 'srcset', 'sizes', 'alt', 'width', 'height', 'loading', 'fetchpriority', 'decoding']
+    keys = order + [k for k in a if k not in order]
+    return '<img ' + ' '.join(f'{k}="{html.escape(a[k], quote=True)}"' for k in keys if k in a) + '>'
+
+
+def replace_block(s, start, end, new, marker):
+    """Replace s[start:end] by a marked block, or the existing marked block."""
+    tag = f'<!-- @{marker} -->'
+    endtag = f'<!-- /@{marker} -->'
+    if tag in s:
+        i = s.index(tag); j = s.index(endtag) + len(endtag)
+        return s[:i] + tag + '\n' + new + '\n' + endtag + s[j:]
+    i = s.index(start); j = s.index(end, i) + len(end)
+    return s[:i] + tag + '\n' + new + '\n' + endtag + s[j:]
+
+
+VIDEO_CREDIT = os.environ.get('VIDEO_CREDIT', 'Nature video: wild elephant in Sri Lanka by <a href="https://www.pexels.com/video/an-elephant-is-walking-through-the-brush-17222994/" target="_blank" rel="noopener">Hampie on Pexels</a> (Pexels licence).')
+
+
+def process(page):
+    s = open(page, encoding='utf-8').read()
+    active = PAGES[page]
+    # head assets
+    if '<!-- @head -->' not in s:
+        s = re.sub(r'<link rel="icon"[^>]*>\n', '', s)
+        s = re.sub(r'<link rel="preconnect"[^>]*>\n', '', s)
+        s = re.sub(r'<link href="https://fonts.googleapis.com[^>]*>\n', '', s)
+        s = re.sub(r'<link rel="stylesheet" href="assets/css/[^"]*">\n', '', s)
+        s = re.sub(r'<link rel="preload" as="image"[^>]*>\n', '', s)
+        s = re.sub(r'\s*<script async src="https://pagead2[^>]*>\s*</script>\n', '\n', s, flags=re.S)
+        s = s.replace('</head>', '<!-- @head -->\n<!-- /@head -->\n</head>')
+    i = s.index('<!-- @head -->'); j = s.index('<!-- /@head -->') + len('<!-- /@head -->')
+    s = s[:i] + '<!-- @head -->\n' + head_assets(page) + '\n<!-- /@head -->' + s[j:]
+    # body: scripts at the end are now one deferred bundle in <head>
+    s = re.sub(r'<script src="assets/js/main\.js[^"]*"></script>\n<script src="yashwild\.js[^"]*"></script>\n<script src="assets/js/shop\.js[^"]*"></script>\n', '', s)
+    s = re.sub(r'<div class="cursor-ring"[^>]*></div>\n<div class="cursor-dot"[^>]*></div>\n', '', s)
+    if page == 'index.html' and 'data-adsense' not in s:
+        s = s.replace('<body data-whatsapp-number="94740875089">', '<body data-whatsapp-number="94740875089" data-adsense="ca-pub-1196212015785900">')
+    # header + footer
+    if '<!-- @header -->' in s:
+        s = replace_block(s, None, None, header(active), 'header')
+    else:
+        s = replace_block(s, '<header>', '</div>\n\n', header(active) + '\n', 'header') if False else s
+        i = s.index('<header>')
+        j = s.index('id="mobileMenu"')
+        j = s.index('</div>\n</div>', j) + len('</div>\n</div>')
+        s = s[:i] + '<!-- @header -->\n' + header(active) + '\n<!-- /@header -->' + s[j:]
+    if '<!-- @footer -->' in s:
+        s = replace_block(s, None, None, footer(VIDEO_CREDIT), 'footer')
+    else:
+        i = s.index('<footer class="ft">'); j = s.index('</footer>') + len('</footer>')
+        s = s[:i] + '<!-- @footer -->\n' + footer(VIDEO_CREDIT) + '\n<!-- /@footer -->' + s[j:]
+    # photos
+    out, pos = [], 0
+    for m in re.finditer(r'<img\b[^>]*>', s):
+        out.append(s[pos:m.start()])
+        out.append(build_img(m.group(0), s[max(0, m.start() - 400):m.start()]))
+        pos = m.end()
+    out.append(s[pos:])
+    s = ''.join(out)
+    # Home banner: only the first photograph loads with the page; the others load when the banner moves on.
+    def defer_slide(fm):
+        fig = fm.group(0)
+        if 'cine-slide on' in fig:
+            # the first photograph is the largest thing on screen: load it at once, first
+            return re.sub(r'(<img class="cine-photo"[^>]*?) loading="lazy"', r'\1 fetchpriority="high"', fig.replace(' fetchpriority="high"', ''))
+        # only real src/srcset attributes (a space before them), so running the build again changes nothing
+        return fig.replace(' srcset="', ' data-srcset="').replace(' src="', ' data-src="')
+    s = re.sub(r'<figure class="cine-slide[^"]*"[^>]*>.*?</figure>', defer_slide, s, flags=re.S)
+    # social preview images
+    def og(mm):
+        name = os.path.basename(mm.group(1).replace('%20', ' '))
+        return f'content="https://yasirugunasinghe.space/assets/photos/{OLD[name]}.jpg"' if name in OLD else mm.group(0)
+    s = re.sub(r'content="https://yasirugunasinghe\.space/([^"]+\.jpe?g)"', og, s)
+    open(page, 'w', encoding='utf-8').write(s)
+
+
+def bundle():
+    css_common = ['assets/css/fonts.css', 'assets/css/style.css', 'assets/css/shop.css', 'assets/css/v3.css', 'assets/css/v4.css', 'assets/css/v5.css', 'assets/css/v6.css']
+    css_home = css_common[:3] + ['assets/css/home.css'] + css_common[3:]
+    for out, files in (('assets/css/site.min.css', css_common), ('assets/css/home.min.css', css_home)):
+        src = '\n'.join(open(f).read() for f in files)
+        open('/tmp/_b.css', 'w').write(src)
+        subprocess.run([ESBUILD, '/tmp/_b.css', '--minify', '--outfile=' + out, '--log-level=warning'], check=True)
+        # esbuild keeps url() paths relative to the input; fonts.css uses ../fonts which is right for assets/css/
+    js = '\n;'.join(open(f).read() for f in ['yashwild.js', 'assets/js/main.js', 'assets/js/shop.js'])
+    open('/tmp/_b.js', 'w').write(js)
+    subprocess.run([ESBUILD, '/tmp/_b.js', '--minify', '--target=es2019', '--outfile=assets/js/app.min.js', '--log-level=warning'], check=True)
+
+
+if __name__ == '__main__':
+    bundle()
+    for p in PAGES:
+        if os.path.exists(p):
+            process(p)
+    bundle()  # again so the stamps match the final files
+    for p in PAGES:
+        if os.path.exists(p):
+            process(p)
+    print('built', ', '.join(p for p in PAGES if os.path.exists(p)))
