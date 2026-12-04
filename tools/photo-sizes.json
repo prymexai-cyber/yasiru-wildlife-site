@@ -1,0 +1,173 @@
+{
+ "changeable-hawk-eagle-2024": {
+  "w": 1542,
+  "h": 1600,
+  "widths": [
+   480,
+   720,
+   960,
+   1542
+  ]
+ },
+ "changeable-hawk-eagle": {
+  "w": 1561,
+  "h": 1951,
+  "widths": [
+   480,
+   720,
+   960,
+   1561
+  ]
+ },
+ "common-myna": {
+  "w": 987,
+  "h": 1600,
+  "widths": [
+   480,
+   720,
+   960,
+   987
+  ]
+ },
+ "common-tailorbird": {
+  "w": 842,
+  "h": 1264,
+  "widths": [
+   480,
+   720,
+   842
+  ]
+ },
+ "dimbulagala-mountain-view": {
+  "w": 1488,
+  "h": 992,
+  "widths": [
+   480,
+   720,
+   960,
+   1488
+  ]
+ },
+ "eurasian-spoonbill": {
+  "w": 1717,
+  "h": 2576,
+  "widths": [
+   480,
+   720,
+   960,
+   1600
+  ]
+ },
+ "grey-heron": {
+  "w": 1228,
+  "h": 1600,
+  "widths": [
+   480,
+   720,
+   960,
+   1228
+  ]
+ },
+ "house-sparrow": {
+  "w": 842,
+  "h": 1264,
+  "widths": [
+   480,
+   720,
+   842
+  ]
+ },
+ "oriental-darter": {
+  "w": 1130,
+  "h": 1600,
+  "widths": [
+   480,
+   720,
+   960,
+   1130
+  ]
+ },
+ "oriental-darters-pair": {
+  "w": 1081,
+  "h": 1600,
+  "widths": [
+   480,
+   720,
+   960,
+   1081
+  ]
+ },
+ "palm-squirrel": {
+  "w": 842,
+  "h": 1264,
+  "widths": [
+   480,
+   720,
+   842
+  ]
+ },
+ "red-vented-bulbul": {
+  "w": 925,
+  "h": 1600,
+  "widths": [
+   480,
+   720,
+   925
+  ]
+ },
+ "the-morning-catch": {
+  "w": 842,
+  "h": 1264,
+  "widths": [
+   480,
+   720,
+   842
+  ]
+ },
+ "toque-macaque": {
+  "w": 1066,
+  "h": 1600,
+  "widths": [
+   480,
+   720,
+   960,
+   1066
+  ]
+ },
+ "white-pekin-duck": {
+  "w": 1717,
+  "h": 2576,
+  "widths": [
+   480,
+   720,
+   960,
+   1600
+  ]
+ },
+ "wnps-logo": {
+  "w": 386,
+  "h": 430,
+  "widths": [
+   386
+  ]
+ },
+ "yash-wild-logo": {
+  "w": 2000,
+  "h": 2000,
+  "widths": [
+   480,
+   720,
+   960,
+   1600
+  ]
+ },
+ "yasiru-portrait": {
+  "w": 822,
+  "h": 1048,
+  "widths": [
+   480,
+   720,
+   822
+  ]
+ }
+}
