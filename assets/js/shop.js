@@ -13,13 +13,6 @@
   const WHATSAPP = document.body.getAttribute('data-whatsapp-number') || '94740875089';
   const page = document.body.getAttribute('data-page') || '';
 
-  /* Built-in banner videos (free Mixkit clips), shown until banners are added in Yash Wild Store. */
-  const DEFAULT_VIDEOS = [
-    'https://assets.mixkit.co/videos/49334/49334-720.mp4',
-    'https://assets.mixkit.co/videos/3668/3668-720.mp4',
-    'https://assets.mixkit.co/videos/4666/4666-720.mp4',
-  ];
-
   /* ---------- small helpers ---------- */
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -33,6 +26,29 @@
     try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: cur || 'USD', maximumFractionDigits: Number(v) % 1 ? 2 : 0 }).format(v); }
     catch { return `${cur} ${v}`; }
   }
+  /* Sri Lankan rupees: prices are charged in US dollars; rupees are shown as a guide.
+     The rate comes from a free daily feed, with a recent rate as a fallback. */
+  const LKR = { rate: 330 };
+  (function () {
+    const saved = store.get('yw_lkr', null);
+    if (saved && saved.rate && Date.now() - saved.at < 12 * 3600e3) { LKR.rate = saved.rate; return; }
+    fetch('https://open.er-api.com/v6/latest/USD').then((r) => r.json()).then((d) => {
+      const r = d && d.rates && d.rates.LKR;
+      if (r > 100 && r < 1000) { LKR.rate = r; store.set('yw_lkr', { rate: r, at: Date.now() }); $$('[data-lkr]').forEach((el) => { el.textContent = lkr(Number(el.dataset.lkr)); }); }
+    }).catch(() => {});
+  })();
+  function lkr(usd) {
+    const v = Math.round((usd * LKR.rate) / 50) * 50;
+    return '≈ LKR ' + v.toLocaleString('en-US');
+  }
+  const lkrTag = (usd, cur) => (cur === 'USD' ? `<span class="yw-lkr" data-lkr="${usd}">${esc(lkr(usd))}</span>` : '');
+  function sizeText(p, o) {
+    if (o && o.kind === 'print') return (o.label.match(/\(([^)]+)\)/) || [])[1] || 'Fine art print';
+    const or = p.original;
+    if (or && or.w) return `${or.w} × ${or.h} px${or.w * or.h > 1e6 ? ` · ${(or.w * or.h / 1e6).toFixed(1)} MP` : ''}`;
+    return 'Full-resolution file';
+  }
+  const firstOption = (p) => (p.options || []).find((o) => o.available !== false) || null;
   const dateText = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   const ERR = {
     network: 'We could not reach the shop. Check your internet and try again.',
@@ -58,6 +74,8 @@
     bad_network: 'Choose the network you sent the payment on.',
     already_paid: 'This order is already paid.',
     wrong_password: 'Your current password is not correct.',
+    account_exists: 'This email already has an account or an earlier order. Log in, or use "Forgot your password?" and we will email you a link.',
+    reset_invalid: 'This link has expired or was already used. Ask for a new one from the log in screen.',
     default: 'Something went wrong. Please try again.',
   };
   const errText = (e) => ERR[e && e.code] || ERR.default;
@@ -196,8 +214,9 @@
     const soon = (p.options || []).filter((o) => o.available === false);
     const optHtml = opts.map((o, i) => `<label class="yw-opt"><input type="radio" name="yw-opt" value="${esc(o.id)}" data-kind="${esc(o.kind)}" ${i === 0 ? 'checked' : ''}>
       <span class="yw-opt-body"><span class="yw-opt-top"><strong>${esc(o.label)}</strong><span>${o.finalPrice !== o.price ? `<s>${esc(money(o.price, cur))}</s> ` : ''}${esc(money(o.finalPrice, cur))}</span></span>
+      <span class="yw-opt-size">${esc(sizeText(p, o))}${cur === 'USD' ? ' · ' + esc(lkr(o.finalPrice)) : ''}</span>
       <small>${esc(o.note || (o.kind === 'digital' ? 'Full-resolution file without watermark, delivered to your account and by email after payment.' : `Printed and shipped to you. Delivery about ${cat.site.deliveryDays}+ working days.`))}</small></span></label>`).join('')
-      + soon.map((o) => `<div class="yw-opt yw-soon"><span class="yw-opt-body"><span class="yw-opt-top"><strong>${esc(o.label)}</strong><span class="yw-soon-tag">Coming soon</span></span><small>Fine art prints will be available soon.</small></span></div>`).join('');
+      + soon.map((o) => `<div class="yw-opt yw-soon"><span class="yw-opt-body"><span class="yw-opt-top"><strong>${esc(o.label)}</strong><span class="yw-soon-tag">Coming soon</span></span><span class="yw-opt-size">${esc(sizeText(p, o))} · ${esc(money(o.finalPrice, cur))}${cur === 'USD' ? ' (' + esc(lkr(o.finalPrice)) + ')' : ''}</span><small>Fine art prints are coming soon.</small></span></div>`).join('');
     const d = layer('yw-modal', `<button class="yw-x" type="button" data-close aria-label="Close">${ICON.close}</button>
       <div class="yw-buy">
         <div class="yw-buy-media protected">${img ? `<img src="${esc(img.full)}" alt="${esc(p.name)}" draggable="false">` : ''}</div>
@@ -210,9 +229,10 @@
           <a class="btn primary yw-block" target="_blank" rel="noopener" href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent(`Hello Yasiru, I'm interested in your photograph "${p.name}". Could you share print sizes, prices and the original file?`)}">Enquire on WhatsApp</a>
           <a class="btn yw-block" href="mailto:ceo@yasirugunasinghe.space?subject=${encodeURIComponent('Photo enquiry: ' + p.name)}">Enquire by email</a>` : `
           <div class="yw-opts">${optHtml}</div>
+          <div class="yw-pick-price" aria-live="polite"><span><small>Your price</small><br><b data-pick-usd></b></span><small data-pick-lkr></small></div>
           <div class="yw-qty-row" hidden><span>Quantity</span><div class="yw-qty"><button type="button" data-q="-1" aria-label="Less">−</button><input type="number" min="1" max="20" value="1" aria-label="Quantity"><button type="button" data-q="1" aria-label="More">+</button></div></div>
           <div class="yw-buy-actions"><button class="btn" type="button" data-add>Add to cart</button><button class="btn primary" type="button" data-now>Buy now</button></div>
-          <p class="yw-secure">${ICON.lock} Pay by bank transfer (local or international), Payoneer or crypto. Your clean, full-resolution file is delivered to My account and by email.</p>`}
+          <p class="yw-secure">${ICON.lock} Prices are in US dollars; rupees are a guide. Pay by bank transfer, Payoneer or crypto${(cat.site.payments || []).includes('card') ? ', or card' : ''}. No account needed. Your clean, full-resolution file is delivered by email and to My account.</p>`}
         </div>
       </div>`);
     const panel = d.panel;
@@ -220,10 +240,19 @@
     const qtyRow = $('.yw-qty-row', panel);
     const qty = $('.yw-qty input', panel);
     const chosen = () => $('input[name=yw-opt]:checked', panel);
-    const sync = () => { qtyRow.hidden = !chosen() || chosen().dataset.kind !== 'print'; };
+    const sync = () => {
+      qtyRow.hidden = !chosen() || chosen().dataset.kind !== 'print';
+      const o = chosen() && opts.find((x) => x.id === chosen().value);
+      const n = o && o.kind === 'print' ? parseInt(qty.value, 10) || 1 : 1;
+      if (o) {
+        $('[data-pick-usd]', panel).textContent = money(o.finalPrice * n, cur);
+        $('[data-pick-lkr]', panel).textContent = cur === 'USD' ? lkr(o.finalPrice * n) : '';
+      }
+    };
     $$('input[name=yw-opt]', panel).forEach((r) => r.addEventListener('change', sync));
+    qty.addEventListener('input', sync);
     sync();
-    $$('[data-q]', panel).forEach((b) => b.addEventListener('click', () => { qty.value = Math.max(1, Math.min(20, (parseInt(qty.value, 10) || 1) + Number(b.dataset.q))); }));
+    $$('[data-q]', panel).forEach((b) => b.addEventListener('click', () => { qty.value = Math.max(1, Math.min(20, (parseInt(qty.value, 10) || 1) + Number(b.dataset.q))); sync(); }));
     $('[data-add]', panel).addEventListener('click', () => {
       const c = chosen();
       cart.add(p.slug, c.value, parseInt(qty.value, 10) || 1, c.dataset.kind);
@@ -249,7 +278,7 @@
       const { lines, subtotal, hasPrint } = priced(cat, cart.items());
       if (lines.length !== cart.items().length) cart.save(lines.map((l) => ({ slug: l.slug, option: l.option, qty: l.qty })));
       if (!lines.length) {
-        body.innerHTML = `<div class="yw-empty">${ICON.bag}<p>Your cart is empty.</p><a class="btn primary" href="shop.html">Browse prints &amp; downloads</a></div>`;
+        body.innerHTML = `<div class="yw-empty">${ICON.bag}<p>Your cart is empty.</p><a class="btn primary" href="shop.html">Browse the collection</a></div>`;
         return;
       }
       body.innerHTML = `<div class="yw-lines">${lines.map((l, i) => `<div class="yw-line">
@@ -269,22 +298,42 @@
   /* ---------- photo cards ---------- */
   function cardHtml(p, cur) {
     const img = cover(p);
+    const o = !p.sold && firstOption(p);
     return `<article class="yw-card">
-      <button type="button" class="yw-card-media protected" data-open="${esc(p.slug)}" aria-label="${esc(p.name)}">
-        ${img ? `<img src="${esc(img.thumb)}" alt="${esc(p.name)}" loading="lazy" draggable="false">` : ''}
+      <button type="button" class="yw-card-media protected" data-open="${esc(p.slug)}" aria-label="${esc(p.name)}: see sizes and prices">
+        ${img ? `<img src="${esc(img.thumb)}" alt="${esc(p.name)}${p.category ? ', ' + esc(p.category.toLowerCase()) : ''} photographed in Sri Lanka" loading="lazy" draggable="false" width="${img.w || 800}" height="${img.h || 1000}">` : ''}
         ${p.sold ? '<span class="yw-badge">Not for sale</span>' : p.featured ? '<span class="yw-badge gold">Featured</span>' : ''}
-        <span class="yw-card-cta">${(p.options || []).length ? 'View &amp; buy' : 'View &amp; enquire'}</span>
+        <span class="yw-card-cta">${(p.options || []).length ? 'Sizes &amp; prices' : 'View &amp; enquire'}</span>
       </button>
-      <div class="yw-card-body"><div><h3>${esc(p.name)}</h3><span class="yw-muted">${esc([p.category, (p.specs || []).find((s) => /location/i.test(s.label))?.value].filter(Boolean).join(' · '))}</span></div>
-        <strong>${esc(fromPrice(p, cur))}</strong></div>
+      <div class="yw-card-body"><div><h3>${esc(p.name)}</h3><span class="yw-muted">${esc([p.category, (p.specs || []).find((s) => /location/i.test(s.label))?.value].filter(Boolean).join(' · '))}</span>
+        ${o ? `<span class="yw-card-size">${esc(o.kind === 'digital' ? 'Digital' : 'Print')} · ${esc(sizeText(p, o))}</span>` : ''}</div>
+        <strong>${esc(fromPrice(p, cur))}${o ? lkrTag(o.finalPrice, cur) : ''}</strong></div>
+      ${o ? `<div class="yw-card-actions"><button type="button" class="btn" data-add-card="${esc(p.slug)}">Add to cart</button><button type="button" class="btn primary" data-buy-card="${esc(p.slug)}">Buy now</button></div>` : ''}
     </article>`;
   }
-  function wireCards(root) { $$('[data-open]', root).forEach((b) => b.addEventListener('click', () => openProduct(b.dataset.open))); }
+  function wireCards(root) {
+    $$('[data-open]', root).forEach((b) => b.addEventListener('click', () => openProduct(b.dataset.open)));
+    // Quick buttons on each card use the first way to buy (the digital file); the dialog offers every size.
+    $$('[data-add-card], [data-buy-card]', root).forEach((b) => b.addEventListener('click', async () => {
+      const cat = await catalog();
+      const p = findProduct(cat, b.dataset.addCard || b.dataset.buyCard);
+      const o = p && firstOption(p);
+      if (!o) return;
+      if (b.dataset.addCard) { cart.add(p.slug, o.id, 1, o.kind); toast('Added to your cart'); openCart(); return; }
+      store.set('yw_buynow', [{ slug: p.slug, option: o.id, qty: 1 }]);
+      location.href = 'checkout.html?now=1';
+    }));
+  }
 
   async function renderShop() {
     const grid = $('[data-yw-shop]');
     if (!grid) return;
     const cat = await catalog();
+    if (!cat && $('.static-card', grid)) {
+      // The shop server is waking up or unreachable: keep the photos on the page and offer WhatsApp.
+      grid.insertAdjacentHTML('beforebegin', `<p class="yw-noscript">The shop is waking up. Refresh in a minute to buy online, or <a href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent('Hello Yasiru, I would like to buy a photo.')}" target="_blank" rel="noopener">buy on WhatsApp</a>.</p>`);
+      return;
+    }
     if (!cat) {
       grid.innerHTML = `<div class="yw-offline glass"><h3>The online shop is opening soon.</h3><p>Message us to buy a print or the original file today.</p><a class="btn primary" href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent('Hello Yasiru, I would like to buy a photo.')}" target="_blank" rel="noopener">Message on WhatsApp</a></div>`;
       return;
@@ -310,103 +359,33 @@
     if (open) openProduct(open);
   }
 
-  /* ---------- existing "Buy Now" buttons on gallery cards ---------- */
-  // A gallery card whose title matches a photo in the shop opens the buy dialog. Others still go to WhatsApp.
-  function interceptBuyButtons() {
-    // The decision must be made at once, before the WhatsApp handler runs, so it uses the catalog already loaded.
-    let loadedCat = null;
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('.buy-btn');
-      if (!btn) return;
-      const cat = loadedCat;
-      let title = btn.getAttribute('data-photo-title');
-      if (btn.id === 'lbBuyBtn') title = ($('#lbTitle') || {}).textContent;
-      const p = findByTitle(cat, title);
-      if (!p) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      openProduct(p.slug);
-    }, true);
-    // Warm the catalog, and relabel matching buttons.
-    catalog().then((cat) => {
-      loadedCat = cat;
-      if (!cat) return;
-      $$('.buy-btn[data-photo-title]').forEach((b) => {
-        if (findByTitle(cat, b.getAttribute('data-photo-title'))) b.lastChild.textContent = ' Buy print or download';
-      });
-    });
-  }
-
-  /* ---------- hero video banners ---------- */
-  async function renderHero() {
-    const hero = $('[data-yw-hero]');
-    if (!hero) return;
-    const stage = $('.yw-hero-stage', hero);
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const cat = await catalog();
-    let slides = (cat && cat.banners && cat.banners.length ? cat.banners : null);
-    if (!slides) slides = DEFAULT_VIDEOS.map((src) => ({ media: [{ type: 'video', src }] }));
-    stage.innerHTML = slides.map((b, i) => {
-      const m = b.media[0];
-      return `<div class="yw-slide ${i === 0 ? 'on' : ''}">${m.type === 'video'
-        ? `<video muted playsinline loop preload="${i === 0 ? 'auto' : 'none'}" ${i === 0 && !reduce ? 'autoplay' : ''} src="${esc(m.src)}"></video>`
-        : `<img src="${esc(m.src)}" alt="">`}</div>`;
-    }).join('');
-    const title = $('[data-yw-hero-title]', hero), sub = $('[data-yw-hero-sub]', hero), link = $('[data-yw-hero-link]', hero);
-    const original = { title: title && title.innerHTML, sub: sub && sub.innerHTML, link: link && link.outerHTML };
-    let idx = 0;
-    const els = $$('.yw-slide', stage);
-    function show(n) {
-      els[idx].classList.remove('on');
-      const v0 = $('video', els[idx]); if (v0) v0.pause();
-      idx = (n + els.length) % els.length;
-      els[idx].classList.add('on');
-      const v = $('video', els[idx]);
-      if (v && !reduce) { v.preload = 'auto'; v.play().catch(() => {}); }
-      const b = slides[idx];
-      if (title) title.innerHTML = b.title ? esc(b.title) : original.title;
-      if (sub) sub.innerHTML = b.subtitle ? esc(b.subtitle) : original.sub;
-      if (link) { if (b.linkText && b.linkUrl) { link.textContent = b.linkText; link.href = b.linkUrl; } }
-    }
-    if (slides[0].title || slides[0].subtitle) show(0);
-    if (els.length > 1 && !reduce) setInterval(() => show(idx + 1), 9000);
-    const first = $('video', els[0]);
-    if (first && !reduce) first.play().catch(() => {});
-  }
-
-  /* ---------- video banners on the other pages ---------- */
-  // Each page has its own built-in clip. Video banners added in Yash Wild Store take over, one per page.
-  const PAGES = ['about', 'what-we-do', 'contact', 'shop', 'checkout', 'account'];
-  async function renderPageVideo() {
-    const head = $('.hero-pagevideo[data-yw-video]');
-    if (!head || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let src = head.getAttribute('data-yw-video');
-    const cat = await catalog();
-    const vids = cat && cat.banners ? cat.banners.map((b) => b.media[0]).filter((m) => m && m.type === 'video') : [];
-    if (vids.length) {
-      const name = (location.pathname.split('/').pop() || '').replace('.html', '');
-      src = vids[Math.max(0, PAGES.indexOf(name)) % vids.length].src;
-    }
-    const stage = document.createElement('div');
-    stage.className = 'yw-hero-stage';
-    stage.innerHTML = `<div class="yw-slide"><video muted playsinline loop autoplay preload="auto" src="${esc(src)}"></video></div>`;
-    head.insertBefore(stage, head.firstChild);
-    const v = $('video', stage);
-    v.addEventListener('playing', () => stage.firstChild.classList.add('on'), { once: true });
-    v.play().catch(() => {});
-  }
-
-  /* ---------- login / signup ---------- */
-  function authForms(onDone, intro) {
+  /* ---------- guest checkout, log in, create account, forgotten password ---------- */
+  // opts.guest: offer "Continue as guest" first (checkout). Guests get a private session for their order;
+  // they can set a password later from the emailed link.
+  function authForms(onDone, intro, opts = {}) {
     const box = document.createElement('div');
     box.className = 'yw-auth';
+    const tabs = (opts.guest ? [['guest', 'Guest checkout']] : []).concat([['login', 'Log in'], ['signup', 'Create account']]);
     box.innerHTML = `${intro ? `<p class="yw-muted">${esc(intro)}</p>` : ''}
-      <div class="yw-tabs"><button type="button" class="on" data-t="login">Log in</button><button type="button" data-t="signup">Create account</button></div>
-      <form data-f="login" class="yw-form">
+      <div class="yw-tabs" role="tablist">${tabs.map(([k, t], i) => `<button type="button" role="tab" class="${i === 0 ? 'on' : ''}" data-t="${k}">${t}</button>`).join('')}</div>
+      ${opts.guest ? `<form data-f="guest" class="yw-form">
+        <p class="yw-muted small">No account needed. Your receipt and download link go to this email.</p>
+        <label>Full name<input type="text" name="name" autocomplete="name" required maxlength="80"></label>
+        <label>Email<input type="email" name="email" autocomplete="email" required></label>
+        <label>Phone / WhatsApp <small>(optional)</small><input type="tel" name="phone" autocomplete="tel" maxlength="24"></label>
+        <div class="yw-err" hidden></div><button class="btn primary yw-block">Continue as guest</button>
+      </form>` : ''}
+      <form data-f="login" class="yw-form" ${opts.guest ? 'hidden' : ''}>
         <label>Email<input type="email" name="email" autocomplete="email" required></label>
         <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
         <div class="yw-err" hidden></div><button class="btn primary yw-block">Log in</button>
-        <p class="yw-muted small">Forgot your password? <a href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent('Hello, I forgot my password for yasirugunasinghe.space')}" target="_blank" rel="noopener">Message us</a> and we will reset it.</p>
+        <p class="yw-muted small"><button type="button" class="yw-link" data-forgot>Forgot your password?</button></p>
+      </form>
+      <form data-f="forgot" class="yw-form" hidden>
+        <p class="yw-muted small">Enter your email. If it has an account or a guest order, we will email you a link to set a new password. The link works for one hour.</p>
+        <label>Email<input type="email" name="email" autocomplete="email" required></label>
+        <div class="yw-err" hidden></div><div class="yw-ok" hidden></div><button class="btn primary yw-block">Email me a link</button>
+        <p class="yw-muted small"><button type="button" class="yw-link" data-back>Back to log in</button></p>
       </form>
       <form data-f="signup" class="yw-form" hidden>
         <label>Full name<input type="text" name="name" autocomplete="name" required maxlength="80"></label>
@@ -415,23 +394,62 @@
         <label>Password <small>(at least 8 characters)</small><input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
         <div class="yw-err" hidden></div><button class="btn primary yw-block">Create account</button>
       </form>`;
-    $$('[data-t]', box).forEach((b) => b.addEventListener('click', () => {
-      $$('[data-t]', box).forEach((x) => x.classList.toggle('on', x === b));
-      $$('[data-f]', box).forEach((f) => { f.hidden = f.dataset.f !== b.dataset.t; });
-    }));
+    const show = (name) => {
+      $$('[data-t]', box).forEach((x) => x.classList.toggle('on', x.dataset.t === name || (name === 'forgot' && x.dataset.t === 'login')));
+      $$('[data-f]', box).forEach((f) => { f.hidden = f.dataset.f !== name; });
+    };
+    $$('[data-t]', box).forEach((b) => b.addEventListener('click', () => show(b.dataset.t)));
+    $('[data-forgot]', box).addEventListener('click', () => {
+      const email = $('[data-f=login] input[name=email]', box).value;
+      if (email) $('[data-f=forgot] input[name=email]', box).value = email;
+      show('forgot');
+    });
+    $('[data-back]', box).addEventListener('click', () => show('login'));
+    const PATH = { guest: '/auth/guest', login: '/auth/login', signup: '/auth/signup', forgot: '/auth/forgot' };
     $$('form', box).forEach((f) => f.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const err = $('.yw-err', f), btn = $('button.primary', f);
+      const err = $('.yw-err', f), btn = $('button.primary', f), ok = $('.yw-ok', f);
       err.hidden = true;
+      if (ok) ok.hidden = true;
       btn.disabled = true;
       const data = Object.fromEntries(new FormData(f));
       try {
-        const r = await call('POST', f.dataset.f === 'login' ? '/auth/login' : '/auth/signup', data);
+        const r = await call('POST', PATH[f.dataset.f], data);
+        if (f.dataset.f === 'forgot') {
+          ok.textContent = 'If that email is in our shop, a link to set a new password is on its way. Check your inbox and spam folder.';
+          ok.hidden = false;
+          btn.disabled = false;
+          return;
+        }
         store.set('yw_token', r.token);
         store.set('yw_customer', r.customer);
         onDone(r.customer);
       } catch (ex) { err.textContent = errText(ex); err.hidden = false; btn.disabled = false; }
     }));
+    return box;
+  }
+
+  // The page opened from the "set a new password" email.
+  function resetForm(token) {
+    const box = document.createElement('div');
+    box.className = 'yw-auth glass yw-box';
+    box.innerHTML = `<h3>Set a new password</h3>
+      <form class="yw-form"><label>New password <small>(at least 8 characters)</small><input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+      <div class="yw-err" hidden></div><button class="btn primary yw-block">Save and log in</button></form>`;
+    const f = $('form', box);
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = $('.yw-err', f), btn = $('button', f);
+      err.hidden = true; btn.disabled = true;
+      try {
+        const r = await call('POST', '/auth/reset', { token, password: f.password.value });
+        store.set('yw_token', r.token);
+        store.set('yw_customer', r.customer);
+        history.replaceState(null, '', 'account.html');
+        toast('Password saved. You are logged in.');
+        renderAccount();
+      } catch (ex) { err.textContent = errText(ex); err.hidden = false; btn.disabled = false; }
+    });
     return box;
   }
   const loggedIn = () => Boolean(store.get('yw_token', ''));
@@ -448,7 +466,8 @@
     crypto: ['Cryptocurrency', 'USDT, Bitcoin, Ethereum and 300+ coins. Your download unlocks automatically once the payment confirms.'],
     wallet: ['Crypto (USDT, BNB, Bitcoin)', 'Send USDT, USDC or BNB on BNB Smart Chain (BEP-20), or Bitcoin, straight to our wallet. Then paste the transaction ID. Your download unlocks once we confirm it.'],
     payoneer: ['Payoneer', 'We email you a secure Payoneer payment request (pay by card or Payoneer balance). Your download unlocks as soon as we receive it.'],
-    bank: ['Bank transfer', 'From Sri Lanka or any country (SWIFT). Transfer to our Sampath Bank account and upload the slip in My account.'],
+    bank: ['Bank transfer', 'From Sri Lanka or any country (SWIFT). Our bank details appear after you place the order, together with your order number to use as the reference. Then upload the slip.'],
+    card: ['Card (Visa, Mastercard, Amex)', 'Pay securely on the PayHere payment page. Your card details go to PayHere only, never to us. Your download unlocks automatically.'],
   };
 
   async function renderCheckout() {
@@ -462,8 +481,8 @@
     const { lines, subtotal, hasPrint } = priced(cat, items);
     if (!lines.length) { root.innerHTML = `<div class="yw-empty glass">${ICON.bag}<p>There is nothing to check out yet.</p><a class="btn primary" href="shop.html">Browse the shop</a></div>`; return; }
     if (!loggedIn()) {
-      root.innerHTML = '<div class="yw-checkout-auth glass"><h3>Log in to check out</h3></div>';
-      $('.yw-checkout-auth', root).appendChild(authForms(() => renderCheckout(), 'Your downloads, receipts and print tracking are kept in your account.'));
+      root.innerHTML = '<div class="yw-checkout-auth glass"><h3>Check out</h3></div>';
+      $('.yw-checkout-auth', root).appendChild(authForms(() => renderCheckout(), 'Buy as a guest, or log in to keep all your downloads and receipts in one place.', { guest: true }));
       return;
     }
     const me = store.get('yw_customer', {}) || {};
@@ -492,7 +511,7 @@
         <label class="yw-check"><input type="checkbox" name="agree"> I agree that digital files are for personal use (no resale or redistribution) and prints are made to order.</label>
         <div class="yw-err" hidden></div>
         <button class="btn primary yw-block" ${methods.length ? '' : 'disabled'}>Place order</button>
-        <p class="yw-secure">${ICON.lock} Logged in as ${esc(me.email)}</p>
+        <p class="yw-secure">${ICON.lock} ${me.guest ? 'Guest checkout' : 'Logged in'} as ${esc(me.email)}. We never ask for card numbers, passwords or one-time codes.</p>
       </aside></form>`;
     const form = $('form', root);
     const fee = () => {
@@ -520,6 +539,10 @@
       try {
         const order = await call('POST', '/orders', body);
         if (buyNow) store.del('yw_buynow'); else cart.clear();
+        if (order.paymentMethod === 'card') {
+          btn.textContent = 'Opening the secure card page…';
+          try { payHere(await call('POST', `/orders/${order.no}/card`)); return; } catch { /* the account page offers a retry */ }
+        }
         if (order.paymentMethod === 'crypto') {
           btn.textContent = 'Opening crypto payment…';
           try { const r = await call('POST', `/orders/${order.no}/crypto`); location.href = r.url; return; } catch { /* the account page offers a retry */ }
@@ -541,6 +564,8 @@
     const root = $('[data-yw-account]');
     if (!root) return;
     if (!READY) { root.innerHTML = `<div class="yw-offline glass"><h3>Accounts open soon.</h3><p>${esc(ERR.network)}</p></div>`; return; }
+    const resetToken = new URLSearchParams(location.search).get('reset');
+    if (resetToken) { root.innerHTML = ''; root.appendChild(resetForm(resetToken)); return; }
     if (!loggedIn()) {
       root.innerHTML = `<div class="yw-account-grid"><section class="glass yw-box"><h3>Log in or create an account</h3></section>
         <section class="glass yw-box"><h3>Track an order</h3><p class="yw-muted">No account handy? Enter your order number and the email or phone you used.</p>
@@ -559,14 +584,20 @@
     const focus = parseInt(params.get('order'), 10);
     root.innerHTML = `<div class="yw-account-head"><div><div class="eyebrow">MY ACCOUNT</div><h2>Hello, ${esc(me.name.split(' ')[0])}</h2><p class="yw-muted">${esc(me.email)}</p></div>
         <div class="yw-tabs"><button type="button" class="on" data-p="orders">Orders &amp; downloads</button><button type="button" data-p="profile">Profile</button><button type="button" data-logout>Log out</button></div></div>
-      ${params.has('new') ? '<div class="yw-banner ok">Thank you! Your order is placed. Follow the payment steps below.</div>' : ''}
+      ${params.has('new') ? '<div class="yw-banner ok">Thank you! Your order is placed. Follow the payment steps below. We have also emailed you the details.</div>' : ''}
+      ${me.guest ? `<div class="yw-banner">You checked out as a guest. To open your orders later from any device, <button type="button" class="yw-link" data-set-pass>email me a link to set a password</button>.</div>` : ''}
       ${params.has('paid') ? '<div class="yw-banner ok">Thank you! We are confirming your payment. This usually takes a few minutes; this page updates by itself.</div>' : ''}
-      <div data-pane="orders">${orders.length ? orders.map((o) => orderCard(o, o.no === focus)).join('') : '<div class="yw-empty glass"><p>No orders yet.</p><a class="btn primary" href="shop.html">Browse prints &amp; downloads</a></div>'}</div>
+      <div data-pane="orders">${orders.length ? orders.map((o) => orderCard(o, o.no === focus)).join('') : '<div class="yw-empty glass"><p>No orders yet.</p><a class="btn primary" href="shop.html">Browse the collection</a></div>'}</div>
       <div data-pane="profile" hidden></div>`;
     $$('[data-p]', root).forEach((b) => b.addEventListener('click', () => {
       $$('[data-p]', root).forEach((x) => x.classList.toggle('on', x === b));
       $$('[data-pane]', root).forEach((p) => { p.hidden = p.dataset.pane !== b.dataset.p; });
     }));
+    const setPass = $('[data-set-pass]', root);
+    if (setPass) setPass.addEventListener('click', async () => {
+      setPass.disabled = true;
+      try { await call('POST', '/auth/forgot', { email: me.email }); toast('Check your email for the link.'); } catch (ex) { toast(errText(ex)); setPass.disabled = false; }
+    });
     $('[data-logout]', root).addEventListener('click', async () => { await call('POST', '/auth/logout').catch(() => {}); store.del('yw_token'); store.del('yw_customer'); renderAccount(); });
     drawProfile($('[data-pane=profile]', root), me);
     $$('.yw-order', root).forEach((card) => wireOrder(card, cat));
@@ -625,6 +656,11 @@
         cryptoBtn.disabled = true;
         try { const r = await call('POST', `/orders/${no}/crypto`); location.href = r.url; } catch (ex) { toast(errText(ex)); cryptoBtn.disabled = false; }
       });
+      const cardBtn = $('[data-card]', body);
+      if (cardBtn) cardBtn.addEventListener('click', async () => {
+        cardBtn.disabled = true;
+        try { payHere(await call('POST', `/orders/${no}/card`)); } catch (ex) { toast(errText(ex)); cardBtn.disabled = false; }
+      });
       $$('[data-method]', body).forEach((b) => b.addEventListener('click', async () => {
         try { await call('POST', `/orders/${no}/method`, { method: b.dataset.method }); if (b.dataset.method === 'crypto') { const r = await call('POST', `/orders/${no}/crypto`); location.href = r.url; return; } load(); }
         catch (ex) { toast(errText(ex)); }
@@ -655,11 +691,28 @@
     if (card.classList.contains('open')) load();
   }
 
+  // PayHere takes the customer to its own secure page with a signed form; the card is typed there, never here.
+  function payHere(r) {
+    const f = document.createElement('form');
+    f.method = 'POST';
+    f.action = r.url;
+    for (const [k, v] of Object.entries(r.fields || {})) {
+      const i = document.createElement('input');
+      i.type = 'hidden'; i.name = k; i.value = v;
+      f.appendChild(i);
+    }
+    document.body.appendChild(f);
+    f.submit();
+  }
+
   function payBox(o, methods) {
     const cur = o.currency;
     const others = methods.filter((m) => m !== o.paymentMethod);
     let main = '';
-    if (o.paymentMethod === 'crypto') {
+    if (o.paymentMethod === 'card') {
+      main = `<p>Pay <strong>${esc(money(o.total, cur))}</strong> by card on the secure PayHere page. We never see or ask for your card number or one-time code.</p>
+        <button type="button" class="btn primary" data-card>${o.paymentStatus === 'failed' ? 'Try the card payment again' : 'Pay by card'}</button>`;
+    } else if (o.paymentMethod === 'crypto') {
       main = `<p>Pay <strong>${esc(money(o.total, cur))}</strong> with USDT, Bitcoin, Ethereum or another coin. Your download unlocks automatically.</p>
         <button type="button" class="btn primary" data-crypto>${o.paymentStatus === 'failed' ? 'Try the crypto payment again' : 'Pay with crypto'}</button>`;
     } else if (o.paymentMethod === 'payoneer') {
@@ -790,7 +843,7 @@
       $('[data-potm-text]', potm).textContent = pick.description || '';
       const specs = (pick.specs || []).filter((s) => s.label && s.value).slice(0, 4);
       if (specs.length) $('[data-potm-text]', potm).insertAdjacentHTML('afterend', `<dl class="potm-specs">${specs.map((s) => `<dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd>`).join('')}</dl>`);
-      $('.potm-buy', potm).innerHTML = `<span class="potm-price">${esc(price(pick))}</span><button type="button" class="btn light" data-open="${esc(pick.slug)}">${(pick.options || []).length ? 'Buy this photograph' : 'Enquire about this photograph'}</button>`;
+      $('.potm-buy', potm).innerHTML = `<span class="potm-price">${esc(price(pick))}${firstOption(pick) ? lkrTag(firstOption(pick).finalPrice, cur) : ''}</span><button type="button" class="btn light" data-open="${esc(pick.slug)}">${(pick.options || []).length ? 'Buy this photograph' : 'Enquire about this photograph'}</button>`;
       wireCards(potm);
     }
     const work = $('[data-home-work]');
@@ -803,9 +856,6 @@
   /* ---------- start ---------- */
   function start() {
     buildHeader();
-    interceptBuyButtons();
-    renderHero();
-    renderPageVideo();
     renderLatest();
     renderHome();
     if (page === 'shop') renderShop();
