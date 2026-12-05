@@ -355,3 +355,24 @@ hr{border-color:rgba(255,255,255,.12);}
 .yw-warn{color:#f0b35a!important;}
 .yw-txform input,.yw-txform select{background:#111411!important;color:#fff!important;border-color:rgba(255,255,255,.18)!important;}
 .yw-txform label{color:rgba(255,255,255,.8);}
+
+/* phone field: "Do you have WhatsApp?" + country code */
+.yw-phone{display:grid;gap:10px;}
+.yw-ph-q,.yw-ph-label{font-size:.88rem;color:#eef1ec;font-weight:500;}
+.yw-ph-q b,.yw-ph-label b{color:#a9cdb4;}
+.yw-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#0d100d;border:1px solid rgba(255,255,255,.14);border-radius:999px;}
+.yw-seg label{position:relative;margin:0;display:block;cursor:pointer;}
+.yw-seg input{position:absolute;opacity:0;width:1px;height:1px;}
+.yw-seg span{display:block;text-align:center;padding:9px 10px;border-radius:999px;font-size:.86rem;color:#cfd6cc;transition:background .2s,color .2s;}
+.yw-seg input:checked+span{background:#a9cdb4;color:#000;font-weight:600;}
+.yw-seg input:focus-visible+span{outline:2px solid #a9cdb4;outline-offset:2px;}
+.yw-ph-field{display:grid;gap:6px;}
+.yw-ph-row{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:8px;}
+.yw-ph-row select,.yw-ph-row input{width:100%;min-width:0;background:#111411!important;color:#fff!important;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:11px 12px;font:inherit;font-size:.92rem;}
+.yw-ph-row select option{background:#111411;color:#fff;}
+.yw-phone.bad .yw-seg,.yw-phone.bad .yw-ph-row input{border-color:#e07a6a;}
+.contact-form .yw-phone{margin:2px 0;}
+.contact-form .yw-err{color:#ffb4a8;font-size:.88rem;}
+@media (max-width:420px){.yw-ph-row{grid-template-columns:1fr;}}
+.yw-seg label,.yw-seg span{font-family:inherit!important;text-transform:none!important;letter-spacing:normal!important;}
+.yw-seg span{font-family:var(--sans,system-ui),system-ui,sans-serif!important;font-size:.92rem!important;white-space:nowrap;}

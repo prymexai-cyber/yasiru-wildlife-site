@@ -9,10 +9,10 @@
 <!-- @head -->
 <link rel="icon" type="image/svg+xml" href="assets/img/logo-mark.svg">
 <link rel="preload" href="assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.min.css?v=0796a1ff">
+<link rel="stylesheet" href="assets/css/site.min.css?v=fe569b5d">
 <link rel="preconnect" href="https://images.pexels.com">
 <link rel="preload" as="image" href="https://images.pexels.com/photos/34218654/pexels-photo-34218654.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280&amp;fm=webp" imagesrcset="https://images.pexels.com/photos/34218654/pexels-photo-34218654.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=640&amp;fm=webp 640w, https://images.pexels.com/photos/34218654/pexels-photo-34218654.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=960&amp;fm=webp 960w, https://images.pexels.com/photos/34218654/pexels-photo-34218654.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280&amp;fm=webp 1280w, https://images.pexels.com/photos/34218654/pexels-photo-34218654.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920&amp;fm=webp 1920w, https://images.pexels.com/photos/34218654/pexels-photo-34218654.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=2560&amp;fm=webp 2560w" imagesizes="100vw" fetchpriority="high">
-<script defer src="assets/js/app.min.js?v=9ed39501"></script>
+<script defer src="assets/js/app.min.js?v=d42cb611"></script>
 <!-- /@head -->
 </head>
 <body data-whatsapp-number="94740875089">
@@ -93,6 +93,21 @@
             <label>Country</label>
             <input type="text" id="cf-country" placeholder="Where are you writing from?">
           </div>
+          <div class="yw-phone" data-phone>
+            <span class="yw-ph-q">Do you have WhatsApp? <b aria-hidden="true">*</b></span>
+            <div class="yw-seg" role="radiogroup" aria-label="Do you have WhatsApp?">
+              <label><input type="radio" name="cf_wa" value="1" required><span>Yes</span></label>
+              <label><input type="radio" name="cf_wa" value="0" required><span>No</span></label>
+            </div>
+            <div class="yw-ph-field" hidden>
+              <span class="yw-ph-label" data-ph-label>WhatsApp number <b aria-hidden="true">*</b></span>
+              <div class="yw-ph-row">
+                <select data-ph-cc aria-label="Country code" autocomplete="tel-country-code"><option value="LK" selected>Sri Lanka (+94)</option></select>
+                <input type="tel" data-ph-num inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="Phone number" aria-label="Phone number">
+              </div>
+            </div>
+            <input type="hidden" name="phone" id="cf-phone"><input type="hidden" name="whatsapp" id="cf-wa">
+          </div>
           <div>
             <label>Message</label>
             <textarea id="cf-message" rows="4" placeholder="Tell us what you're looking for…" required></textarea>
@@ -163,13 +178,22 @@
 <!-- /@footer -->
 
 <script>
+  function alertBox(form, msg){
+    let el = form.querySelector(".yw-err");
+    if (!el) { el = document.createElement("div"); el.className = "yw-err"; form.querySelector("button[type=submit]").before(el); }
+    el.textContent = msg; el.hidden = false;
+  }
   document.getElementById("contactForm").addEventListener("submit", function(e){
     e.preventDefault();
     const name = document.getElementById("cf-name").value.trim();
     const country = document.getElementById("cf-country").value.trim();
     const message = document.getElementById("cf-message").value.trim();
+    const bad = window.YWPhone && window.YWPhone.check(this);
+    if (bad) { alertBox(this, bad); return; }
+    const phone = document.getElementById("cf-phone").value;
+    const wa = document.getElementById("cf-wa").value === "1";
     const number = document.body.getAttribute("data-whatsapp-number");
-    const text = `Hello Yasiru, my name is ${name}${country ? " from " + country : ""}. ${message}`;
+    const text = `Hello Yasiru, my name is ${name}${country ? " from " + country : ""}. ${message}\n\n${wa ? "My WhatsApp" : "My contact number (no WhatsApp)"}: ${phone}`;
     window.open(`https://wa.me/${number}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   });
 </script>

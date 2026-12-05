@@ -348,3 +348,112 @@
     addEventListener('load', () => setTimeout(go, 5000), { once: true });
   })();
 })();
+
+/* ---------- phone field: "Do you have WhatsApp?" + every country's dial code ---------- */
+(() => {
+  const RAW = 'AC247 AD376 AE971 AF93 AG1 AI1 AL355 AM374 AO244 AR54 AS1 AT43 AU61 AW297 AX358 AZ994 BA387 BB1 BD880 BE32 BF226 BG359 BH973 BI257 BJ229 BL590 BM1 BN673 BO591 BQ599 BR55 BS1 BT975 BW267 BY375 BZ501 CA1 CC61 CD243 CF236 CG242 CH41 CI225 CK682 CL56 CM237 CN86 CO57 CR506 CU53 CV238 CW599 CX61 CY357 CZ420 DE49 DJ253 DK45 DM1 DO1 DZ213 EC593 EE372 EG20 EH212 ER291 ES34 ET251 FI358 FJ679 FK500 FM691 FO298 FR33 GA241 GB44 GD1 GE995 GF594 GG44 GH233 GI350 GL299 GM220 GN224 GP590 GQ240 GR30 GT502 GU1 GW245 GY592 HK852 HN504 HR385 HT509 HU36 ID62 IE353 IL972 IM44 IN91 IO246 IQ964 IR98 IS354 IT39 JE44 JM1 JO962 JP81 KE254 KG996 KH855 KI686 KM269 KN1 KP850 KR82 KW965 KY1 KZ7 LA856 LB961 LC1 LI423 LK94 LR231 LS266 LT370 LU352 LV371 LY218 MA212 MC377 MD373 ME382 MF590 MG261 MH692 MK389 ML223 MM95 MN976 MO853 MP1 MQ596 MR222 MS1 MT356 MU230 MV960 MW265 MX52 MY60 MZ258 NA264 NC687 NE227 NF672 NG234 NI505 NL31 NO47 NP977 NR674 NU683 NZ64 OM968 PA507 PE51 PF689 PG675 PH63 PK92 PL48 PM508 PR1 PS970 PT351 PW680 PY595 QA974 RE262 RO40 RS381 RU7 RW250 SA966 SB677 SC248 SD249 SE46 SG65 SH290 SI386 SJ47 SK421 SL232 SM378 SN221 SO252 SR597 SS211 ST239 SV503 SX1 SY963 SZ268 TA290 TC1 TD235 TG228 TH66 TJ992 TK690 TL670 TM993 TN216 TO676 TR90 TT1 TV688 TW886 TZ255 UA380 UG256 US1 UY598 UZ998 VA39 VC1 VE58 VG1 VI1 VN84 VU678 WF681 WS685 XK383 YE967 YT262 ZA27 ZM260 ZW263';
+  const MAIN = { 1: 'US', 7: 'RU', 39: 'IT', 44: 'GB', 47: 'NO', 61: 'AU', 212: 'MA', 262: 'RE', 290: 'SH', 358: 'FI', 590: 'GP', 599: 'CW' };
+  let list = null;
+  const countries = () => {
+    if (list) return list;
+    let dn = null;
+    try { dn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch { /* old browser: show codes */ }
+    list = RAW.split(' ').map((x) => { const iso = x.slice(0, 2), dial = x.slice(2); let name = iso; try { name = (dn && dn.of(iso)) || iso; } catch { /* keep code */ } return { iso, dial, name }; });
+    list.sort((a, b) => a.name.localeCompare(b.name));
+    return list;
+  };
+  const e = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Split a saved number ("+94771234567") back into country and national part.
+  function split(value, fallback) {
+    const v = String(value || '').trim();
+    const d = v.replace(/\D/g, '');
+    if (!d) return { iso: fallback, num: '' };
+    if (v.startsWith('+') || v.startsWith('00')) {
+      const all = v.startsWith('00') ? d.slice(2) : d;
+      for (let n = 4; n >= 1; n--) {
+        const code = all.slice(0, n);
+        const hits = countries().filter((c) => c.dial === code);
+        if (hits.length) {
+          const pick = hits.find((c) => c.iso === fallback) || hits.find((c) => c.iso === MAIN[code]) || hits[0];
+          return { iso: pick.iso, num: all.slice(n) };
+        }
+      }
+    }
+    return { iso: fallback, num: v };
+  }
+  /* html(opts): opts.value (saved number), opts.whatsapp (true/false/undefined), opts.id (unique), opts.purpose (small help text) */
+  function html(opts = {}) {
+    const id = opts.id || `ph${Math.random().toString(36).slice(2, 8)}`;
+    const s = split(opts.value, opts.country || 'LK');
+    const wa = opts.whatsapp;
+    const known = opts.value ? wa : undefined;
+    return `<div class="yw-phone" data-phone data-wa="${known === undefined ? '' : known ? '1' : '0'}">
+      <span class="yw-ph-q">Do you have WhatsApp? <b aria-hidden="true">*</b></span>
+      <div class="yw-seg" role="radiogroup" aria-label="Do you have WhatsApp?">
+        <label><input type="radio" name="${id}_wa" value="1" required ${known === true ? 'checked' : ''}><span>Yes</span></label>
+        <label><input type="radio" name="${id}_wa" value="0" required ${known === false ? 'checked' : ''}><span>No</span></label>
+      </div>
+      <div class="yw-ph-field" ${known === undefined ? 'hidden' : ''}>
+        <span class="yw-ph-label" data-ph-label>${known === false ? 'Contact number' : 'WhatsApp number'} <b aria-hidden="true">*</b></span>
+        <div class="yw-ph-row">
+          <select data-ph-cc aria-label="Country code" autocomplete="tel-country-code">${countries().map((c) => `<option value="${c.iso}" ${c.iso === s.iso ? 'selected' : ''}>${e(c.name)} (+${c.dial})</option>`).join('')}</select>
+          <input type="tel" data-ph-num inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="Phone number" value="${e(s.num)}" aria-label="Phone number">
+        </div>
+        <small class="yw-muted" data-ph-help>${e(opts.purpose || '')}</small>
+      </div>
+      <input type="hidden" name="phone" value=""><input type="hidden" name="whatsapp" value="${known === undefined ? '' : known ? '1' : '0'}">
+    </div>`;
+  }
+  // Keeps the hidden "phone" (+94771234567) and "whatsapp" (1/0) fields in step, and reports problems.
+  function sync(box) {
+    const choice = box.querySelector('input[type=radio]:checked');
+    const field = box.querySelector('.yw-ph-field');
+    const num = box.querySelector('[data-ph-num]');
+    const cc = box.querySelector('[data-ph-cc]');
+    const c = countries().find((x) => x.iso === cc.value) || { dial: '' };
+    field.hidden = !choice;
+    if (choice) box.querySelector('[data-ph-label]').innerHTML = `${choice.value === '1' ? 'WhatsApp number' : 'Contact number'} <b aria-hidden="true">*</b>`;
+    num.required = Boolean(choice);
+    let nat = num.value.replace(/\D/g, '');
+    if (nat.startsWith(c.dial) && nat.length > c.dial.length + 6 && /^\+|^00/.test(num.value.trim())) nat = nat.slice(c.dial.length);
+    if (c.dial !== '39') nat = nat.replace(/^0+/, '');
+    box.querySelector('input[name=phone]').value = nat ? `+${c.dial}${nat}` : '';
+    box.querySelector('input[name=whatsapp]').value = choice ? choice.value : '';
+    let msg = '';
+    if (!choice) msg = 'Please tell us if you have WhatsApp.';
+    else if (nat.length < 6 || nat.length > 14) msg = choice.value === '1' ? 'Enter your WhatsApp number.' : 'Enter your contact number.';
+    num.setCustomValidity(choice ? msg : '');
+    return msg;
+  }
+  function wire(root) {
+    (root || document).querySelectorAll('[data-phone]').forEach((box) => {
+      if (box.dataset.wired) return;
+      box.dataset.wired = '1';
+      const sel = box.querySelector('[data-ph-cc]');
+      if (sel && sel.options.length < 2) {
+        const keep = sel.value || 'LK';
+        sel.innerHTML = countries().map((c) => `<option value="${c.iso}" ${c.iso === keep ? 'selected' : ''}>${e(c.name)} (+${c.dial})</option>`).join('');
+      }
+      box.addEventListener('input', () => sync(box));
+      box.addEventListener('change', (ev) => { sync(box); if (ev.target.type === 'radio') box.querySelector('[data-ph-num]').focus(); });
+      sync(box);
+    });
+  }
+  // check(form): '' when every phone box in the form is filled in properly, otherwise the first problem.
+  function check(form) {
+    for (const box of form.querySelectorAll('[data-phone]')) {
+      const msg = sync(box);
+      if (msg) {
+        const target = box.querySelector('input[type=radio]:checked') ? box.querySelector('[data-ph-num]') : box.querySelector('input[type=radio]');
+        target.focus();
+        box.classList.add('bad');
+        return msg;
+      }
+      box.classList.remove('bad');
+    }
+    return '';
+  }
+  window.YWPhone = { html, wire, check, split };
+  const ready = () => wire(document);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+})();

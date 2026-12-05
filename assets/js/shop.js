@@ -58,7 +58,7 @@
     bad_email: 'Enter a valid email address.',
     name_required: 'Enter your name.',
     address_required: 'Enter your full delivery address for the print.',
-    phone_required: 'Enter a phone number for the courier.',
+    phone_required: 'Please add your WhatsApp number, or a contact number if you do not use WhatsApp.',
     terms_required: 'Please accept the terms to continue.',
     item_unavailable: 'One of the photos in your cart is no longer available. It has been removed.',
     payment_unavailable: 'That payment method is not available right now.',
@@ -411,7 +411,7 @@
         <p class="yw-muted small">No account needed. Your receipt and download link go to this email.</p>
         <label>Full name<input type="text" name="name" autocomplete="name" required maxlength="80"></label>
         <label>Email<input type="email" name="email" autocomplete="email" required></label>
-        <label>Phone / WhatsApp <small>(optional)</small><input type="tel" name="phone" autocomplete="tel" maxlength="24"></label>
+        ${window.YWPhone.html({ purpose: 'We only use it about your order.' })}
         <div class="yw-err" hidden></div><button class="btn primary yw-block">Continue as guest</button>
       </form>` : ''}
       <form data-f="login" class="yw-form" ${opts.guest ? 'hidden' : ''}>
@@ -429,10 +429,11 @@
       <form data-f="signup" class="yw-form" hidden>
         <label>Full name<input type="text" name="name" autocomplete="name" required maxlength="80"></label>
         <label>Email<input type="email" name="email" autocomplete="email" required></label>
-        <label>Phone / WhatsApp <small>(optional)</small><input type="tel" name="phone" autocomplete="tel" maxlength="24"></label>
+        ${window.YWPhone.html({ purpose: 'We only use it about your orders.' })}
         <label>Password <small>(at least 8 characters)</small><input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
         <div class="yw-err" hidden></div><button class="btn primary yw-block">Create account</button>
       </form>`;
+    window.YWPhone.wire(box);
     const show = (name) => {
       $$('[data-t]', box).forEach((x) => x.classList.toggle('on', x.dataset.t === name || (name === 'forgot' && x.dataset.t === 'login')));
       $$('[data-f]', box).forEach((f) => { f.hidden = f.dataset.f !== name; });
@@ -450,8 +451,10 @@
       const err = $('.yw-err', f), btn = $('button.primary', f), ok = $('.yw-ok', f);
       err.hidden = true;
       if (ok) ok.hidden = true;
+      const bad = window.YWPhone.check(f);
+      if (bad) { err.textContent = bad; err.hidden = false; return; }
       btn.disabled = true;
-      const data = Object.fromEntries(new FormData(f));
+      const data = Object.fromEntries([...new FormData(f)].filter(([k]) => !k.endsWith('_wa')));
       try {
         const r = await call('POST', PATH[f.dataset.f], data);
         if (f.dataset.f === 'forgot') {
@@ -530,13 +533,14 @@
     root.innerHTML = `<form class="yw-checkout" novalidate>
       <div class="yw-col">
         ${hasPrint ? `<section class="glass yw-box"><h3>Where should we send your print?</h3>
-          <div class="yw-grid2"><label>Full name<input name="name" required maxlength="80" value="${esc(me.name)}" autocomplete="name"></label>
-          <label>Phone (for the courier)<input name="phone" required maxlength="24" value="${esc(me.phone)}" autocomplete="tel" type="tel"></label></div>
+          <label>Full name<input name="name" required maxlength="80" value="${esc(me.name)}" autocomplete="name"></label>
           <label>Address<input name="address" required maxlength="300" value="${esc(a.line)}" autocomplete="street-address"></label>
           <div class="yw-grid2"><label>City<input name="city" required maxlength="80" value="${esc(a.city)}" autocomplete="address-level2"></label>
           <label>State / Province<input name="region" maxlength="80" value="${esc(a.region)}" autocomplete="address-level1"></label>
           <label>Postal code<input name="postal" maxlength="16" value="${esc(a.postal)}" autocomplete="postal-code"></label>
           <label>Country<select name="country" required autocomplete="country-name">${countryOptions(a.country || '')}</select></label></div></section>` : ''}
+        <section class="glass yw-box"><h3>How can we reach you?</h3>
+          ${window.YWPhone.html({ id: 'co', value: me.phone, whatsapp: me.whatsapp, purpose: hasPrint ? 'For your order updates and the courier.' : 'For your order updates.' })}</section>
         <section class="glass yw-box"><h3>How would you like to pay?</h3>
           ${methods.length ? methods.map((m, i) => `<label class="yw-opt"><input type="radio" name="payment" value="${m}" ${i === 0 ? 'checked' : ''}><span class="yw-opt-body"><span class="yw-opt-top"><strong>${esc(PAY_INFO[m][0])}</strong></span><small>${esc(PAY_INFO[m][1])}</small></span></label>`).join('') : '<p class="yw-muted">Online payment is being set up. Message us on WhatsApp to buy.</p>'}
         </section>
@@ -553,6 +557,7 @@
         <p class="yw-secure">${ICON.lock} ${me.guest ? 'Guest checkout' : 'Logged in'} as ${esc(me.email)}. We never ask for card numbers, passwords or one-time codes.</p>
       </aside></form>`;
     const form = $('form', root);
+    window.YWPhone.wire(form);
     const fee = () => {
       if (!hasPrint) return 0;
       const c = form.country.value;
@@ -570,13 +575,16 @@
       const err = $('.yw-err', form), btn = $('button.primary', form);
       err.hidden = true;
       const f = new FormData(form);
+      const badPhone = window.YWPhone.check(form);
+      if (badPhone) { err.textContent = badPhone; err.hidden = false; return; }
       if (!f.get('agree')) { err.textContent = ERR.terms_required; err.hidden = false; return; }
       btn.disabled = true;
       btn.textContent = 'Placing order…';
-      const body = { items: lines.map((l) => ({ slug: l.slug, option: l.option, qty: l.qty })), payment: f.get('payment'), agree: true, notes: f.get('notes') || '' };
-      if (hasPrint) ['name', 'phone', 'address', 'city', 'region', 'postal', 'country'].forEach((k) => { body[k] = f.get(k) || ''; });
+      const body = { items: lines.map((l) => ({ slug: l.slug, option: l.option, qty: l.qty })), payment: f.get('payment'), agree: true, notes: f.get('notes') || '', phone: f.get('phone'), whatsapp: f.get('whatsapp') === '1' };
+      if (hasPrint) ['name', 'address', 'city', 'region', 'postal', 'country'].forEach((k) => { body[k] = f.get(k) || ''; });
       try {
         const order = await call('POST', '/orders', body);
+        store.set('yw_customer', { ...me, phone: body.phone, whatsapp: body.whatsapp });
         if (buyNow) store.del('yw_buynow'); else cart.clear();
         if (order.paymentMethod === 'card') {
           btn.textContent = 'Opening the secure card page…';
@@ -789,7 +797,7 @@
     const a = me.address || {};
     pane.innerHTML = `<div class="yw-account-grid"><form class="glass yw-box yw-form" data-prof><h3>Your details</h3>
         <label>Full name<input name="name" required maxlength="80" value="${esc(me.name)}"></label>
-        <label>Phone / WhatsApp<input name="phone" maxlength="24" value="${esc(me.phone)}" type="tel"></label>
+        ${window.YWPhone.html({ id: 'pf', value: me.phone, whatsapp: me.whatsapp })}
         <label>Address<input name="line" maxlength="300" value="${esc(a.line)}"></label>
         <div class="yw-grid2"><label>City<input name="city" maxlength="80" value="${esc(a.city)}"></label><label>State / Province<input name="region" maxlength="80" value="${esc(a.region)}"></label>
         <label>Postal code<input name="postal" maxlength="16" value="${esc(a.postal)}"></label><label>Country<select name="country">${countryOptions(a.country || '')}</select></label></div>
@@ -798,13 +806,16 @@
         <label>Current password<input type="password" name="current" autocomplete="current-password" required></label>
         <label>New password<input type="password" name="next" autocomplete="new-password" minlength="8" required></label>
         <div class="yw-err" hidden></div><button class="btn">Change password</button></form></div>`;
+    window.YWPhone.wire(pane);
     $('[data-prof]', pane).addEventListener('submit', async (e) => {
       e.preventDefault();
-      const f = new FormData(e.target);
       const err = $('.yw-err', e.target);
       err.hidden = true;
+      const bad = window.YWPhone.check(e.target);
+      if (bad) { err.textContent = bad; err.hidden = false; return; }
+      const f = new FormData(e.target);
       try {
-        const r = await call('PATCH', '/me', { name: f.get('name'), phone: f.get('phone'), address: { line: f.get('line'), city: f.get('city'), region: f.get('region'), postal: f.get('postal'), country: f.get('country') } });
+        const r = await call('PATCH', '/me', { name: f.get('name'), phone: f.get('phone'), whatsapp: f.get('whatsapp') === '1', address: { line: f.get('line'), city: f.get('city'), region: f.get('region'), postal: f.get('postal'), country: f.get('country') } });
         store.set('yw_customer', r);
         toast('Details saved');
       } catch (ex) { err.textContent = errText(ex); err.hidden = false; }
