@@ -333,3 +333,25 @@ hr{border-color:rgba(255,255,255,.12);}
 .yw-checkout input,.yw-checkout select,.yw-checkout textarea,.yw-panel input,.yw-panel textarea,.yw-panel select{background:#111411!important;color:#fff!important;border-color:rgba(255,255,255,.16)!important;}
 .trio .cap{background:rgba(0,0,0,.55)!important;color:#fff!important;border-color:rgba(255,255,255,.14)!important;}
 .lbx [hidden],.pv [hidden]{display:none!important;}
+
+/* ---------- checkout: one form at a time, readable payment details ---------- */
+[hidden]{display:none!important;}
+.yw-auth{gap:16px;}
+.yw-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;background:#0d100d;border:1px solid rgba(255,255,255,.12);border-radius:999px;}
+.yw-tabs button{background:transparent!important;border:0!important;color:rgba(255,255,255,.7)!important;border-radius:999px;padding:11px 10px;font:600 12.5px var(--body);letter-spacing:.02em;text-align:center;transition:background .25s,color .25s;}
+.yw-tabs button:hover{color:#fff!important;}
+.yw-tabs button.on{background:#a9cdb4!important;color:#000!important;}
+.yw-auth .yw-form{background:#0d100d;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:22px 20px;gap:14px;}
+.yw-auth .yw-form label{color:rgba(255,255,255,.72);}
+.yw-link{color:#a9cdb4!important;}
+/* bank and crypto cards */
+.yw-bank,.yw-wallet{background:#121612!important;border:1px solid rgba(255,255,255,.14);color:#eef1ec;}
+.yw-bank strong,.yw-wallet strong{color:#fff;font-size:15px;}
+.yw-bank span{color:#fff;font-size:16px;letter-spacing:.04em;}
+.yw-bank small,.yw-wallet small{color:rgba(255,255,255,.72);}
+.yw-bank b,.yw-wallet b{color:#cfe5d5;}
+.yw-addr code{background:#0a0c0a!important;color:#fff!important;border:1px solid rgba(255,255,255,.12);}
+.yw-qr{background:#fff;padding:6px;}
+.yw-warn{color:#f0b35a!important;}
+.yw-txform input,.yw-txform select{background:#111411!important;color:#fff!important;border-color:rgba(255,255,255,.18)!important;}
+.yw-txform label{color:rgba(255,255,255,.8);}
