@@ -325,3 +325,11 @@ hr{border-color:rgba(255,255,255,.12);}
   .navbar nav ul,nav ul{display:none;}
   .nav-toggle{display:flex;}
 }
+
+/* dark-theme fixes found while filming the promo */
+.yw-chip{background:rgba(255,255,255,.06);color:#e9ece7;border-color:rgba(255,255,255,.2);}
+.yw-chip:hover{background:rgba(255,255,255,.12);}
+.yw-chip.on{background:#a9cdb4;border-color:#a9cdb4;color:#000;}
+.yw-checkout input,.yw-checkout select,.yw-checkout textarea,.yw-panel input,.yw-panel textarea,.yw-panel select{background:#111411!important;color:#fff!important;border-color:rgba(255,255,255,.16)!important;}
+.trio .cap{background:rgba(0,0,0,.55)!important;color:#fff!important;border-color:rgba(255,255,255,.14)!important;}
+.lbx [hidden],.pv [hidden]{display:none!important;}
