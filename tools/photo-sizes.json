@@ -78,6 +78,16 @@
    1488
   ]
  },
+ "drowned-trees-storm": {
+  "w": 2000,
+  "h": 1333,
+  "widths": [
+   480,
+   720,
+   960,
+   1600
+  ]
+ },
  "eurasian-spoonbill": {
   "w": 1717,
   "h": 2293,
