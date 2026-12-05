@@ -43,7 +43,7 @@ def header(active):
     return f'''<header>
   <div class="navbar glass">
     <a href="index.html" class="brand" aria-label="Yasiru Gunasinghe Wildlife Photography, home">
-      <span class="logo-mark"><img src="assets/img/logo-mark.svg" alt="" width="42" height="42"></span>
+      <span class="logo-deer"><img src="assets/img/logo-deer.webp" alt="" width="34" height="45"></span>
       <span class="brand-name">Yasiru Gunasinghe <span>Wildlife Photography</span></span>
     </a>
     <nav aria-label="Main"><ul>{items}</ul></nav>
@@ -68,7 +68,7 @@ def footer(video_credit):
     return f'''<footer class="ft">
   <div class="wrap">
     <div class="ft-top">
-      <div class="ft-mark"><img class="ft-logo" src="assets/img/logo-mark-light.svg" alt="" width="64" height="64" loading="lazy">Yasiru Gunasinghe <span>Wildlife Photography</span></div>
+      <div class="ft-mark ft-mark-logo"><img class="ft-logo-full" src="assets/img/logo-full-white.webp" alt="Yasiru Gunasinghe Wildlife Photography" width="900" height="721" loading="lazy"></div>
     </div>
     <div class="ft-grid">
       <div class="ft-about">
@@ -94,7 +94,7 @@ def footer(video_credit):
         <h2 class="ft-h">Get in touch</h2>
         <a href="https://wa.me/94740875089" target="_blank" rel="noopener">WhatsApp (Sri Lanka) +94 74 087 5089</a>
         <a href="https://wa.me/14028087890" target="_blank" rel="noopener">WhatsApp (USA) +1 (402) 808-7890</a>
-        <a href="mailto:ceo@yasirugunasinghe.space">ceo@yasirugunasinghe.space</a>
+        <a href="mailto:wild@yasirugunasinghe.space">wild@yasirugunasinghe.space</a>
       </div>
     </div>
     <div class="ft-partners">
@@ -125,7 +125,8 @@ def head_assets(page, body=''):
     if m:
         hero = ('\n<link rel="preconnect" href="https://images.pexels.com">'
                 f'\n<link rel="preload" as="image" href="{m.group(1)}" imagesrcset="{m.group(2)}" imagesizes="{m.group(3)}" fetchpriority="high">')
-    return (f'''<link rel="icon" type="image/svg+xml" href="assets/img/logo-mark.svg">
+    return (f'''<link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{css}?v={stamp(css) if os.path.exists(css) else '0'}">{hero}
 <script defer src="assets/js/app.min.js?v={stamp('assets/js/app.min.js') if os.path.exists('assets/js/app.min.js') else '0'}"></script>''')

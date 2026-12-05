@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stock import banner, img as stock_img, credit_text
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 UPDATED = '4 December 2026'
-EMAIL = 'ceo@yasirugunasinghe.space'
+EMAIL = 'wild@yasirugunasinghe.space'
 WA = 'https://wa.me/94740875089'
 
 
