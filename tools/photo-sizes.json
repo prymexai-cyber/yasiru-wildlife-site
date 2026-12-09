@@ -183,6 +183,15 @@
    925
   ]
  },
+ "red-wattled-lapwing": {
+  "w": 1600,
+  "h": 2000,
+  "widths": [
+   480,
+   720,
+   960
+  ]
+ },
  "storm-tree-parakeets": {
   "w": 2000,
   "h": 1333,
