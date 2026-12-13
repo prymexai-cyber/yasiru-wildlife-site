@@ -1,291 +1,301 @@
 {
- "black-swan": {
-  "w": 2000,
-  "h": 1719,
-  "widths": [
-   480,
-   720,
-   960,
-   1600
-  ]
- },
- "canada-goose": {
-  "w": 2000,
-  "h": 1068,
-  "widths": [
-   480,
-   720,
-   960,
-   1600
-  ]
- },
- "changeable-hawk-eagle-2024": {
-  "w": 1542,
-  "h": 1456,
-  "widths": [
-   480,
-   720,
-   960,
-   1542
-  ]
- },
- "changeable-hawk-eagle": {
-  "w": 1561,
-  "h": 1736,
-  "widths": [
-   480,
-   720,
-   960,
-   1561
-  ]
- },
- "common-myna-rooftop": {
-  "w": 2000,
-  "h": 1600,
-  "widths": [
-   480,
-   720,
-   960,
-   1600
-  ]
- },
- "common-myna": {
-  "w": 987,
-  "h": 1472,
-  "widths": [
-   480,
-   720,
-   960,
-   987
-  ]
- },
- "common-tailorbird": {
-  "w": 842,
-  "h": 1207,
-  "widths": [
-   480,
-   720,
-   842
-  ]
- },
- "dimbulagala-mountain-view": {
-  "w": 1488,
-  "h": 873,
-  "widths": [
-   480,
-   720,
-   960,
-   1488
-  ]
- },
- "drowned-trees-storm": {
-  "w": 2000,
-  "h": 1333,
-  "widths": [
-   480,
-   720,
-   960,
-   1600
-  ]
- },
- "eurasian-spoonbill": {
-  "w": 1717,
-  "h": 2293,
-  "widths": [
-   480,
-   720,
-   960,
-   1600
-  ]
- },
- "grey-heron": {
-  "w": 1228,
-  "h": 1440,
-  "widths": [
-   480,
-   720,
-   960,
-   1228
-  ]
- },
- "house-sparrow-female": {
-  "w": 2000,
-  "h": 1600,
-  "widths": [
-   480,
-   720,
-   960,
-   1600
-  ]
- },
- "house-sparrow": {
-  "w": 842,
-  "h": 1207,
-  "widths": [
-   480,
-   720,
-   842
-  ]
- },
- "lone-fisherman": {
-  "w": 652,
-  "h": 815,
-  "widths": [
-   480,
-   652
-  ]
- },
- "oriental-darter": {
-  "w": 1130,
-  "h": 1440,
-  "widths": [
-   480,
-   720,
-   960,
-   1130
-  ]
- },
- "oriental-darters-pair": {
-  "w": 1081,
-  "h": 1456,
-  "widths": [
-   480,
-   720,
-   960,
-   1081
-  ]
- },
- "palm-squirrel": {
-  "w": 842,
-  "h": 1207,
-  "widths": [
-   480,
-   720,
-   842
-  ]
- },
- "purple-rumped-sunbird-female": {
-  "w": 2000,
-  "h": 1600,
-  "widths": [
-   480,
-   720,
-   960,
-   1600
-  ]
- },
- "red-vented-bulbul": {
-  "w": 925,
-  "h": 1504,
-  "widths": [
-   480,
-   720,
-   925
-  ]
- },
- "red-wattled-lapwing": {
-  "w": 1600,
-  "h": 2000,
-  "widths": [
-   480,
-   720,
-   960,
-   1600
-  ]
- },
- "storm-tree-parakeets": {
-  "w": 2000,
-  "h": 1333,
-  "widths": [
-   480,
-   720,
-   960,
-   1600
-  ]
- },
- "the-morning-catch": {
-  "w": 842,
-  "h": 1207,
-  "widths": [
-   480,
-   720,
-   842
-  ]
- },
- "toque-macaque": {
-  "w": 1066,
-  "h": 1472,
-  "widths": [
-   480,
-   720,
-   960,
-   1066
-  ]
- },
- "western-crowned-pigeon": {
-  "w": 2003,
-  "h": 2504,
-  "widths": [
-   480,
-   720,
-   960,
-   1600
-  ]
- },
- "white-pekin-duck": {
-  "w": 1717,
-  "h": 2241,
-  "widths": [
-   480,
-   720,
-   960,
-   1600
-  ]
- },
- "wnps-logo": {
-  "w": 386,
-  "h": 430,
-  "widths": [
-   386
-  ]
- },
- "yash-wild-logo": {
-  "w": 2000,
-  "h": 2000,
-  "widths": [
-   480,
-   720,
-   960,
-   1600
-  ]
- },
- "yasiru-portrait-v2": {
-  "w": 1200,
-  "h": 1530,
-  "widths": [
-   480,
-   720,
-   960,
-   1200
-  ]
- },
- "yasiru-portrait": {
-  "w": 822,
-  "h": 1048,
-  "widths": [
-   480,
-   720,
-   822
-  ]
- },
- "tufted-grey-langur": {
-  "w": 1717,
-  "h": 2576,
-  "widths": [
-   480,
-   720,
-   960,
-   1600
-  ]
- }
+  "black-swan": {
+    "w": 2000,
+    "h": 1719,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
+  },
+  "canada-goose": {
+    "w": 2000,
+    "h": 1068,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
+  },
+  "changeable-hawk-eagle-2024": {
+    "w": 1542,
+    "h": 1456,
+    "widths": [
+      480,
+      720,
+      960,
+      1542
+    ]
+  },
+  "changeable-hawk-eagle": {
+    "w": 1561,
+    "h": 1736,
+    "widths": [
+      480,
+      720,
+      960,
+      1561
+    ]
+  },
+  "common-myna-rooftop": {
+    "w": 2000,
+    "h": 1600,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
+  },
+  "common-myna": {
+    "w": 987,
+    "h": 1472,
+    "widths": [
+      480,
+      720,
+      960,
+      987
+    ]
+  },
+  "common-tailorbird": {
+    "w": 842,
+    "h": 1207,
+    "widths": [
+      480,
+      720,
+      842
+    ]
+  },
+  "dimbulagala-mountain-view": {
+    "w": 1488,
+    "h": 873,
+    "widths": [
+      480,
+      720,
+      960,
+      1488
+    ]
+  },
+  "drowned-trees-storm": {
+    "w": 2000,
+    "h": 1333,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
+  },
+  "eurasian-spoonbill": {
+    "w": 1717,
+    "h": 2293,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
+  },
+  "grey-heron": {
+    "w": 1228,
+    "h": 1440,
+    "widths": [
+      480,
+      720,
+      960,
+      1228
+    ]
+  },
+  "house-sparrow-female": {
+    "w": 2000,
+    "h": 1600,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
+  },
+  "house-sparrow": {
+    "w": 842,
+    "h": 1207,
+    "widths": [
+      480,
+      720,
+      842
+    ]
+  },
+  "lone-fisherman": {
+    "w": 652,
+    "h": 815,
+    "widths": [
+      480,
+      652
+    ]
+  },
+  "oriental-darter": {
+    "w": 1130,
+    "h": 1440,
+    "widths": [
+      480,
+      720,
+      960,
+      1130
+    ]
+  },
+  "oriental-darters-pair": {
+    "w": 1081,
+    "h": 1456,
+    "widths": [
+      480,
+      720,
+      960,
+      1081
+    ]
+  },
+  "palm-squirrel": {
+    "w": 842,
+    "h": 1207,
+    "widths": [
+      480,
+      720,
+      842
+    ]
+  },
+  "purple-rumped-sunbird-female": {
+    "w": 2000,
+    "h": 1600,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
+  },
+  "red-vented-bulbul": {
+    "w": 925,
+    "h": 1504,
+    "widths": [
+      480,
+      720,
+      925
+    ]
+  },
+  "red-wattled-lapwing": {
+    "w": 1600,
+    "h": 2000,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
+  },
+  "storm-tree-parakeets": {
+    "w": 2000,
+    "h": 1333,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
+  },
+  "the-morning-catch": {
+    "w": 842,
+    "h": 1207,
+    "widths": [
+      480,
+      720,
+      842
+    ]
+  },
+  "toque-macaque": {
+    "w": 1066,
+    "h": 1472,
+    "widths": [
+      480,
+      720,
+      960,
+      1066
+    ]
+  },
+  "western-crowned-pigeon": {
+    "w": 2003,
+    "h": 2504,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
+  },
+  "white-pekin-duck": {
+    "w": 1717,
+    "h": 2241,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
+  },
+  "wnps-logo": {
+    "w": 386,
+    "h": 430,
+    "widths": [
+      386
+    ]
+  },
+  "yash-wild-logo": {
+    "w": 2000,
+    "h": 2000,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
+  },
+  "yasiru-portrait-v2": {
+    "w": 1200,
+    "h": 1530,
+    "widths": [
+      480,
+      720,
+      960,
+      1200
+    ]
+  },
+  "yasiru-portrait": {
+    "w": 822,
+    "h": 1048,
+    "widths": [
+      480,
+      720,
+      822
+    ]
+  },
+  "tufted-grey-langur": {
+    "w": 1717,
+    "h": 2576,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
+  },
+  "house-sparrow-male": {
+    "w": 2284,
+    "h": 1827,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
+  }
 }
