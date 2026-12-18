@@ -55,10 +55,20 @@
     const code = NAME_TO_CODE[String(countryName || '').trim().toLowerCase()];
     return (code && CUR_OF[code]) || 'USD';
   }
+  // Delivery zone: inside the shop's country, Asia, or the rest of the world (Europe, Americas, Africa, Oceania).
+  function zoneFee(site, countryName) {
+    if (!countryName) return null;
+    if (String(countryName).trim().toLowerCase() === String(site.localCountry).toLowerCase()) return site.deliveryFee;
+    currencyFor(countryName);
+    const code = NAME_TO_CODE[String(countryName).trim().toLowerCase()];
+    const asia = (site.asiaCodes || []).includes(code);
+    return asia && site.asiaDeliveryFee != null ? site.asiaDeliveryFee : site.intlDeliveryFee;
+  }
+  const feeTextOf = (site, usdOrNull) => usdOrNull == null ? '' : withLocal(usdOrNull, 'LKR');
   // "Rs 9,900 (US$33)": the amount in the buyer's own currency, with the US dollar price in brackets.
   function withLocal(usd, localCur) {
     const dollars = money(usd, 'USD');
-    const rate = FX.rates[localCur];
+    const rate = localCur === 'LKR' && FX.serverLkr ? FX.serverLkr : FX.rates[localCur];
     if (!localCur || localCur === 'USD' || !rate) return dollars;
     const v = usd * rate;
     let local;
@@ -143,7 +153,7 @@
           .catch(() => null);
       }
     }
-    return catalogPromise.then(ordered);
+    return catalogPromise.then((d) => { if (d && d.site && d.site.lkrPerUsd) FX.serverLkr = Number(d.site.lkrPerUsd); return ordered(d); });
   }
   // Order of photographs everywhere on the site: these lead, these go last, the rest keep the store order.
   const LEAD = ['changeable hawk eagle', 'black swan', 'common myna', 'oriental darters', 'oriental darter', 'white pekin duck', 'red vented bulbul'];
@@ -268,7 +278,7 @@
       ...(p.specs || []).filter((x) => x.label && x.value && !/location/i.test(x.label)).map((x) => [x.label, x.value]),
       dig ? ['Delivery', 'By email and in My account, after payment'] : null,
       opts.some((o) => o.kind === 'print') ? ['Prints', 'A4 (21 × 29.7 cm), colour or black & white. Unframed (without frame).'] : null,
-      opts.some((o) => o.kind === 'print') ? ['Print delivery', `${cat.site.localCourier || 'Domex'} in ${cat.site.localCountry} (${money(cat.site.deliveryFee, cur)}), ${cat.site.intlCourier || 'DHL Express'} worldwide (${money(cat.site.intlDeliveryFee, cur)})`] : null,
+      opts.some((o) => o.kind === 'print') ? ['Print delivery', `${cat.site.localCourier || 'Domex'} in ${cat.site.localCountry}: ${feeTextOf(cat.site, cat.site.deliveryFee)}. ${cat.site.intlCourier || 'DHL Express'} to Asia: ${feeTextOf(cat.site, cat.site.asiaDeliveryFee ?? cat.site.intlDeliveryFee)}. Europe and the rest of the world: ${feeTextOf(cat.site, cat.site.intlDeliveryFee)}.`] : null,
       soon.length ? ['Fine art prints', 'Coming soon'] : null,
     ].filter(Boolean);
     const nav = (list || []).filter((s) => findProduct(cat, s));
@@ -354,7 +364,7 @@
             ${l.opt.kind === 'print' ? `<div class="yw-qty sm"><button type="button" data-dq="${i}" data-step="-1" aria-label="Less">−</button><span>${l.qty}</span><button type="button" data-dq="${i}" data-step="1" aria-label="More">+</button></div>` : '<small class="yw-tag">Digital download</small>'}</div>
           <div class="yw-line-end"><strong>${esc(money(l.total, cur))}</strong><button type="button" class="yw-link" data-rm="${i}">Remove</button></div></div>`).join('')}</div>
         <div class="yw-sum"><span>Subtotal</span><strong>${esc(money(subtotal, cur))}</strong></div>
-        ${hasPrint ? `<p class="yw-muted small">Prints are unframed. Delivery: ${esc(cat.site.localCourier || 'Domex')} in ${esc(cat.site.localCountry)} ${esc(money(cat.site.deliveryFee, cur))}, ${esc(cat.site.intlCourier || 'DHL Express')} worldwide ${esc(money(cat.site.intlDeliveryFee, cur))}. Added at checkout.</p>` : ''}
+        ${hasPrint ? `<p class="yw-muted small">Prints are unframed. Delivery: ${esc(cat.site.localCourier || 'Domex')} in ${esc(cat.site.localCountry)} ${esc(feeTextOf(cat.site, cat.site.deliveryFee))}; ${esc(cat.site.intlCourier || 'DHL Express')} to Asia ${esc(feeTextOf(cat.site, cat.site.asiaDeliveryFee ?? cat.site.intlDeliveryFee))}, to Europe and the rest of the world ${esc(feeTextOf(cat.site, cat.site.intlDeliveryFee))}. Added at checkout.</p>` : ''}
         <a class="btn primary yw-block" href="checkout.html">Checkout</a>`;
       $$('[data-rm]', body).forEach((b) => b.addEventListener('click', () => { cart.remove(+b.dataset.rm); draw(); }));
       $$('[data-dq]', body).forEach((b) => b.addEventListener('click', () => { const it = cart.items()[+b.dataset.dq]; cart.setQty(+b.dataset.dq, it.qty + Number(b.dataset.step)); draw(); }));
@@ -593,8 +603,7 @@
     window.YWPhone.wire(form);
     const fee = () => {
       if (!hasPrint) return 0;
-      const c = form.country.value;
-      return !c ? null : c.trim().toLowerCase() === String(cat.site.localCountry).toLowerCase() ? cat.site.deliveryFee : cat.site.intlDeliveryFee;
+      return zoneFee(cat.site, form.country.value);
     };
     const drawTotal = () => {
       const f = fee();
