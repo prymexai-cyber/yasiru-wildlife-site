@@ -238,6 +238,8 @@
       p.category ? ['Subject', p.category] : null,
       ...(p.specs || []).filter((x) => x.label && x.value && !/location/i.test(x.label)).map((x) => [x.label, x.value]),
       dig ? ['Delivery', 'By email and in My account, after payment'] : null,
+      opts.some((o) => o.kind === 'print') ? ['Prints', 'A4 (21 × 29.7 cm), colour or black & white. Unframed (without frame).'] : null,
+      opts.some((o) => o.kind === 'print') ? ['Print delivery', `${cat.site.localCourier || 'Domex'} in ${cat.site.localCountry} (${money(cat.site.deliveryFee, cur)}), ${cat.site.intlCourier || 'DHL Express'} worldwide (${money(cat.site.intlDeliveryFee, cur)})`] : null,
       soon.length ? ['Fine art prints', 'Coming soon'] : null,
     ].filter(Boolean);
     const nav = (list || []).filter((s) => findProduct(cat, s));
@@ -323,7 +325,7 @@
             ${l.opt.kind === 'print' ? `<div class="yw-qty sm"><button type="button" data-dq="${i}" data-step="-1" aria-label="Less">−</button><span>${l.qty}</span><button type="button" data-dq="${i}" data-step="1" aria-label="More">+</button></div>` : '<small class="yw-tag">Digital download</small>'}</div>
           <div class="yw-line-end"><strong>${esc(money(l.total, cur))}</strong><button type="button" class="yw-link" data-rm="${i}">Remove</button></div></div>`).join('')}</div>
         <div class="yw-sum"><span>Subtotal</span><strong>${esc(money(subtotal, cur))}</strong></div>
-        ${hasPrint ? `<p class="yw-muted small">Print delivery: ${esc(money(cat.site.deliveryFee, cur))} in ${esc(cat.site.localCountry)}, ${esc(money(cat.site.intlDeliveryFee, cur))} worldwide. Added at checkout.</p>` : ''}
+        ${hasPrint ? `<p class="yw-muted small">Prints are unframed. Delivery: ${esc(cat.site.localCourier || 'Domex')} in ${esc(cat.site.localCountry)} ${esc(money(cat.site.deliveryFee, cur))}, ${esc(cat.site.intlCourier || 'DHL Express')} worldwide ${esc(money(cat.site.intlDeliveryFee, cur))}. Added at checkout.</p>` : ''}
         <a class="btn primary yw-block" href="checkout.html">Checkout</a>`;
       $$('[data-rm]', body).forEach((b) => b.addEventListener('click', () => { cart.remove(+b.dataset.rm); draw(); }));
       $$('[data-dq]', body).forEach((b) => b.addEventListener('click', () => { const it = cart.items()[+b.dataset.dq]; cart.setQty(+b.dataset.dq, it.qty + Number(b.dataset.step)); draw(); }));
@@ -549,7 +551,8 @@
       <aside class="glass yw-box yw-summary"><h3>Order summary</h3>
         <div class="yw-lines">${lines.map((l) => `<div class="yw-line">${cover(l.product) ? `<img src="${esc(cover(l.product).thumb)}" alt="">` : '<span></span>'}<div><strong>${esc(l.product.name)}</strong><small>${esc(l.opt.label)}${l.qty > 1 ? ` × ${l.qty}` : ''}</small></div><div class="yw-line-end"><strong>${esc(money(l.total, cur))}</strong></div></div>`).join('')}</div>
         <div class="yw-sum"><span>Subtotal</span><span>${esc(money(subtotal, cur))}</span></div>
-        ${hasPrint ? `<div class="yw-sum"><span>Print delivery</span><span data-fee>—</span></div>` : ''}
+        ${hasPrint ? `<div class="yw-sum"><span data-fee-l>Print delivery</span><span data-fee>—</span></div>
+        <p class="yw-muted small">Prints are unframed (without frame). ${esc(cat.site.localCourier || 'Domex')} delivers inside ${esc(cat.site.localCountry)}; ${esc(cat.site.intlCourier || 'DHL Express')} delivers worldwide with tracking. Import duties or taxes in your country, if any, are paid by the buyer.</p>` : ''}
         <div class="yw-sum total"><span>Total</span><strong data-total>${esc(money(subtotal, cur))}</strong></div>
         <label class="yw-check"><input type="checkbox" name="agree"> I agree that digital files are for personal use (no resale or redistribution) and prints are made to order.</label>
         <div class="yw-err" hidden></div>
@@ -565,7 +568,12 @@
     };
     const drawTotal = () => {
       const f = fee();
-      if (hasPrint) $('[data-fee]', root).textContent = f === null ? 'Choose country' : money(f, cur);
+      if (hasPrint) {
+        const c = form.country.value;
+        const local = c && c.trim().toLowerCase() === String(cat.site.localCountry).toLowerCase();
+        $('[data-fee-l]', root).textContent = !c ? 'Print delivery' : `Delivery by ${local ? cat.site.localCourier || 'Domex' : cat.site.intlCourier || 'DHL Express'}`;
+        $('[data-fee]', root).textContent = f === null ? 'Choose country' : money(f, cur);
+      }
       $('[data-total]', root).textContent = money(subtotal + (f || 0), cur);
     };
     if (hasPrint) form.country.addEventListener('change', drawTotal);
