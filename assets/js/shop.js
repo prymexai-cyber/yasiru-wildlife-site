@@ -26,17 +26,46 @@
     try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: cur || 'USD', maximumFractionDigits: Number(v) % 1 ? 2 : 0 }).format(v); }
     catch { return `${cur} ${v}`; }
   }
-  /* Sri Lankan rupees: prices are charged in US dollars; rupees are shown as a guide.
-     The rate comes from a free daily feed, with a recent rate as a fallback. */
-  const LKR = { rate: 330 };
+  /* Prices are charged in US dollars. Local currencies (rupees, pounds, euros...) are shown as a guide.
+     Rates come from a free daily feed (cached for 12 hours), with a recent LKR rate as a fallback. */
+  const FX = { rates: { USD: 1, LKR: 330 } };
+  const LKR = { get rate() { return FX.rates.LKR || 330; } };
+  const fxWaiters = [];
   (function () {
-    const saved = store.get('yw_lkr', null);
-    if (saved && saved.rate && Date.now() - saved.at < 12 * 3600e3) { LKR.rate = saved.rate; return; }
+    const saved = store.get('yw_fx', null);
+    if (saved && saved.rates && Date.now() - saved.at < 12 * 3600e3) { FX.rates = saved.rates; return; }
     fetch('https://open.er-api.com/v6/latest/USD').then((r) => r.json()).then((d) => {
-      const r = d && d.rates && d.rates.LKR;
-      if (r > 100 && r < 1000) { LKR.rate = r; store.set('yw_lkr', { rate: r, at: Date.now() }); $$('[data-lkr]').forEach((el) => { el.textContent = lkr(Number(el.dataset.lkr)); }); }
+      const r = d && d.rates;
+      if (r && r.LKR > 100 && r.LKR < 1000) {
+        FX.rates = r; store.set('yw_fx', { rates: r, at: Date.now() });
+        $$('[data-lkr]').forEach((el) => { el.textContent = lkr(Number(el.dataset.lkr)); });
+        fxWaiters.splice(0).forEach((f) => f());
+      }
     }).catch(() => {});
   })();
+  // Each country's own currency (ISO 4217). Countries not listed use US dollars.
+  const CUR_OF = Object.fromEntries(('AF:AFN AL:ALL DZ:DZD AD:EUR AO:AOA AG:XCD AR:ARS AM:AMD AU:AUD AT:EUR AZ:AZN BS:BSD BH:BHD BD:BDT BB:BBD BY:BYN BE:EUR BZ:BZD BJ:XOF BT:BTN BO:BOB BA:BAM BW:BWP BR:BRL BN:BND BG:BGN BF:XOF BI:BIF KH:KHR CM:XAF CA:CAD CV:CVE CF:XAF TD:XAF CL:CLP CN:CNY CO:COP KM:KMF CG:XAF CD:CDF CR:CRC CI:XOF HR:EUR CU:CUP CY:EUR CZ:CZK DK:DKK DJ:DJF DM:XCD DO:DOP EG:EGP GQ:XAF ER:ERN EE:EUR SZ:SZL ET:ETB FJ:FJD FI:EUR FR:EUR GA:XAF GM:GMD GE:GEL DE:EUR GH:GHS GR:EUR GD:XCD GT:GTQ GN:GNF GW:XOF GY:GYD HT:HTG HN:HNL HK:HKD HU:HUF IS:ISK IN:INR ID:IDR IR:IRR IQ:IQD IE:EUR IL:ILS IT:EUR JM:JMD JP:JPY JO:JOD KZ:KZT KE:KES KI:AUD KW:KWD KG:KGS LA:LAK LV:EUR LB:LBP LS:LSL LR:LRD LY:LYD LI:CHF LT:EUR LU:EUR MO:MOP MG:MGA MW:MWK MY:MYR MV:MVR ML:XOF MT:EUR MR:MRU MU:MUR MX:MXN MD:MDL MC:EUR MN:MNT ME:EUR MA:MAD MZ:MZN MM:MMK NA:NAD NR:AUD NP:NPR NL:EUR NZ:NZD NI:NIO NE:XOF NG:NGN MK:MKD NO:NOK OM:OMR PK:PKR PG:PGK PY:PYG PE:PEN PH:PHP PL:PLN PT:EUR QA:QAR RO:RON RU:RUB RW:RWF KN:XCD LC:XCD VC:XCD WS:WST SM:EUR ST:STN SA:SAR SN:XOF RS:RSD SC:SCR SL:SLE SG:SGD SK:EUR SI:EUR SB:SBD SO:SOS ZA:ZAR KR:KRW SS:SSP ES:EUR LK:LKR SD:SDG SR:SRD SE:SEK CH:CHF SY:SYP TW:TWD TJ:TJS TZ:TZS TH:THB TG:XOF TO:TOP TT:TTD TN:TND TR:TRY TM:TMT TV:AUD UG:UGX UA:UAH AE:AED GB:GBP UY:UYU UZ:UZS VU:VUV VA:EUR VE:VES VN:VND YE:YER ZM:ZMW ZW:ZWG').split(' ').map((x) => x.split(':')));
+  let NAME_TO_CODE = null;
+  function currencyFor(countryName) {
+    if (!NAME_TO_CODE) {
+      NAME_TO_CODE = {};
+      try { const dn = new Intl.DisplayNames(['en'], { type: 'region' }); COUNTRY_CODES.forEach((c) => { NAME_TO_CODE[dn.of(c).toLowerCase()] = c; }); } catch { COUNTRY_CODES.forEach((c) => { NAME_TO_CODE[c.toLowerCase()] = c; }); }
+      NAME_TO_CODE['sri lanka'] = 'LK';
+    }
+    const code = NAME_TO_CODE[String(countryName || '').trim().toLowerCase()];
+    return (code && CUR_OF[code]) || 'USD';
+  }
+  // "Rs 9,900 (US$33)": the amount in the buyer's own currency, with the US dollar price in brackets.
+  function withLocal(usd, localCur) {
+    const dollars = money(usd, 'USD');
+    const rate = FX.rates[localCur];
+    if (!localCur || localCur === 'USD' || !rate) return dollars;
+    const v = usd * rate;
+    let local;
+    try { local = new Intl.NumberFormat('en-US', { style: 'currency', currency: localCur, currencyDisplay: 'narrowSymbol', maximumFractionDigits: v >= 100 ? 0 : 2 }).format(v); } catch { local = `${localCur} ${Math.round(v)}`; }
+    if (localCur === 'LKR') local = 'Rs ' + (Math.round(v / 10) * 10).toLocaleString('en-US');
+    return `${local} (${dollars.replace(/^\$/, 'US$')})`;
+  }
   function lkr(usd) {
     const v = Math.round((usd * LKR.rate) / 50) * 50;
     return '≈ LKR ' + v.toLocaleString('en-US');
@@ -550,10 +579,11 @@
       </div>
       <aside class="glass yw-box yw-summary"><h3>Order summary</h3>
         <div class="yw-lines">${lines.map((l) => `<div class="yw-line">${cover(l.product) ? `<img src="${esc(cover(l.product).thumb)}" alt="">` : '<span></span>'}<div><strong>${esc(l.product.name)}</strong><small>${esc(l.opt.label)}${l.qty > 1 ? ` × ${l.qty}` : ''}</small></div><div class="yw-line-end"><strong>${esc(money(l.total, cur))}</strong></div></div>`).join('')}</div>
-        <div class="yw-sum"><span>Subtotal</span><span>${esc(money(subtotal, cur))}</span></div>
+        <div class="yw-sum"><span>Subtotal</span><span data-sub>${esc(money(subtotal, cur))}</span></div>
         ${hasPrint ? `<div class="yw-sum"><span data-fee-l>Print delivery</span><span data-fee>—</span></div>
         <p class="yw-muted small">Prints are unframed (without frame). ${esc(cat.site.localCourier || 'Domex')} delivers inside ${esc(cat.site.localCountry)}; ${esc(cat.site.intlCourier || 'DHL Express')} delivers worldwide with tracking. Import duties or taxes in your country, if any, are paid by the buyer.</p>` : ''}
         <div class="yw-sum total"><span>Total</span><strong data-total>${esc(money(subtotal, cur))}</strong></div>
+        <p class="yw-muted small" data-fx-note hidden></p>
         <label class="yw-check"><input type="checkbox" name="agree"> I agree that digital files are for personal use (no resale or redistribution) and prints are made to order.</label>
         <div class="yw-err" hidden></div>
         <button class="btn primary yw-block" ${methods.length ? '' : 'disabled'}>Place order</button>
@@ -572,11 +602,17 @@
         const c = form.country.value;
         const local = c && c.trim().toLowerCase() === String(cat.site.localCountry).toLowerCase();
         $('[data-fee-l]', root).textContent = !c ? 'Print delivery' : `Delivery by ${local ? cat.site.localCourier || 'Domex' : cat.site.intlCourier || 'DHL Express'}`;
-        $('[data-fee]', root).textContent = f === null ? 'Choose country' : money(f, cur);
       }
-      $('[data-total]', root).textContent = money(subtotal + (f || 0), cur);
+      const lc = cur === 'USD' && form.country && form.country.value ? currencyFor(form.country.value) : null;
+      const show = (v) => (lc ? withLocal(v, lc) : money(v, cur));
+      $('[data-sub]', root).textContent = show(subtotal);
+      if (hasPrint) $('[data-fee]', root).textContent = f === null ? 'Choose country' : show(f);
+      $('[data-total]', root).textContent = show(subtotal + (f || 0));
+      const note = $('[data-fx-note]', root);
+      if (note) { note.hidden = !lc || lc === 'USD'; note.textContent = lc && lc !== 'USD' ? `Amounts in ${lc} are approximate, at today's exchange rate. You pay the US dollar amount shown in brackets.` : ''; }
     };
-    if (hasPrint) form.country.addEventListener('change', drawTotal);
+    if (form.country) form.country.addEventListener('change', drawTotal);
+    fxWaiters.push(drawTotal);
     drawTotal();
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
