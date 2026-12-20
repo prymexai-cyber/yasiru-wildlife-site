@@ -347,5 +347,35 @@
       960,
       1600
     ]
+  },
+  "kataragama-wasana-matugama-1": {
+    "w": 1717,
+    "h": 2576,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
+  },
+  "kataragama-wasana-matugama-2": {
+    "w": 1717,
+    "h": 2576,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
+  },
+  "kataragama-wasana-matugama-3": {
+    "w": 1717,
+    "h": 2576,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
   }
 }
