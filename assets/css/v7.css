@@ -452,3 +452,25 @@ hr{border-color:rgba(255,255,255,.12);}
 .pf-back{display:inline-block;font:500 11.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.66);text-decoration:none;margin-bottom:22px;}
 .pf-back:hover{color:#fff;}
 @media (max-width:700px){.pf-cards{grid-template-columns:1fr;gap:34px;}}
+
+/* ---------- shop: "which one?" picker, and the wait screen while the shop wakes up ---------- */
+.yw-choose .yw-panel,.yw-wait .yw-panel{max-width:460px;width:calc(100% - 32px);margin:auto;background:#0b0d0b;border:1px solid rgba(255,255,255,.14);padding:28px 24px 24px;max-height:92vh;overflow:auto;}
+.ch{display:flex;flex-direction:column;gap:14px;color:#fff;}
+.ch-img{width:88px;height:88px;object-fit:cover;display:block;}
+.ch-title{font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1;}
+.ch-ask{color:rgba(255,255,255,.72);font-size:14.5px;}
+.ch-list{display:flex;flex-direction:column;gap:8px;}
+.ch-opt{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid rgba(255,255,255,.2);cursor:pointer;transition:border-color .2s,background .2s;}
+.ch-opt:hover{border-color:rgba(255,255,255,.45);}
+.ch-opt:has(input:checked){border-color:#a9cdb4;background:rgba(169,205,180,.08);}
+.ch-opt input{accent-color:#a9cdb4;width:18px;height:18px;flex:none;}
+.ch-txt{flex:1;display:flex;flex-direction:column;gap:3px;}
+.ch-txt b{font-weight:600;font-size:14.5px;}
+.ch-txt small,.ch-price small{color:rgba(255,255,255,.55);font-size:12px;}
+.ch-price{text-align:right;font-weight:600;display:flex;flex-direction:column;gap:2px;white-space:nowrap;}
+.ch-qty{align-self:flex-start;}
+.ch-go{width:100%;flex:none;}
+.yw-wait-in{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:#fff;padding:18px 6px;}
+.yw-wait-in small{color:rgba(255,255,255,.6);}
+.yw-spin{width:38px;height:38px;border:2px solid rgba(255,255,255,.2);border-top-color:#a9cdb4;border-radius:50%;animation:ywspin 1s linear infinite;}
+@keyframes ywspin{to{transform:rotate(360deg)}}

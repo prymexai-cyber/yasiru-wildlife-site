@@ -150,10 +150,19 @@
         catalogPromise = fetch(API + '/catalog')
           .then((r) => { if (!r.ok) throw new Error('catalog'); return r.json(); })
           .then((data) => { try { sessionStorage.setItem('yw_catalog', JSON.stringify({ at: Date.now(), data })); } catch { /* optional */ } return data; })
-          .catch(() => null);
+          .catch(() => { catalogPromise = null; return null; });
       }
     }
     return catalogPromise.then((d) => { if (d && d.site && d.site.lkrPerUsd) FX.serverLkr = Number(d.site.lkrPerUsd); return ordered(d); });
+  }
+  // The shop server sleeps when nobody visits and takes up to a minute to wake: keep asking until it answers.
+  async function catalogWait(maxMs = 120000) {
+    const end = Date.now() + maxMs;
+    for (;;) {
+      const c = await catalog();
+      if (c || Date.now() > end) return c;
+      await new Promise((r) => setTimeout(r, 4000));
+    }
   }
   // Order of photographs everywhere on the site: these lead, these go last, the rest keep the store order.
   const LEAD = ['changeable hawk eagle', 'black swan', 'common myna', 'oriental darters', 'oriental darter', 'white pekin duck', 'red vented bulbul'];
@@ -372,6 +381,48 @@
     draw();
   }
 
+  /* ---------- "Which one?" picker for the Buy now / Add to cart buttons on a card ---------- */
+  function chooseOption(cat, p, mode) {
+    const cur = cat.site.currency;
+    const opts = (p.options || []).filter((o) => o.available !== false);
+    const img = cover(p);
+    const d = layer('yw-modal yw-choose', `<button class="yw-x" type="button" data-close aria-label="Close">${ICON.close}</button>
+      <div class="ch">
+        ${img ? `<img class="ch-img" src="${esc(img.thumb)}" alt="" draggable="false">` : ''}
+        <h3 class="ch-title">${esc(p.name)}</h3>
+        <p class="ch-ask">${mode === 'buy' ? 'Which one would you like to buy?' : 'Which one should go in your cart?'}</p>
+        <div class="ch-list" role="radiogroup" aria-label="Format and size">
+          ${opts.map((o, k) => `<label class="ch-opt"><input type="radio" name="ch-opt" value="${esc(o.id)}" ${k === 0 ? 'checked' : ''}>
+            <span class="ch-txt"><b>${esc(o.label)}</b><small>${esc(sizeText(p, o))}${o.kind === 'print' ? ' · unframed, delivered' : ' · instant download'}</small></span>
+            <span class="ch-price">${esc(money(o.finalPrice, cur))}${cur === 'USD' ? `<small>${esc(lkr(o.finalPrice))}</small>` : ''}</span></label>`).join('')}
+        </div>
+        <div class="pv-qty ch-qty" hidden><button type="button" data-q="-1" aria-label="Less">−</button><input type="number" min="1" max="20" value="1" aria-label="Quantity"><button type="button" data-q="1" aria-label="More">+</button></div>
+        <button class="pv-btn solid ch-go" type="button" data-go></button>
+      </div>`);
+    const panel = d.panel;
+    const qty = $('.ch-qty input', panel);
+    const chosen = () => opts.find((o) => o.id === ($('input[name=ch-opt]:checked', panel) || {}).value) || opts[0];
+    const sync = () => {
+      const o = chosen();
+      const print = o.kind === 'print';
+      $('.ch-qty', panel).hidden = !print;
+      if (!print) qty.value = 1;
+      const n = print ? Math.max(1, Math.min(20, parseInt(qty.value, 10) || 1)) : 1;
+      $('[data-go]', panel).textContent = `${mode === 'buy' ? 'Buy now' : 'Add to cart'} · ${money(o.finalPrice * n, cur)}`;
+    };
+    $$('input[name=ch-opt]', panel).forEach((r) => r.addEventListener('change', sync));
+    qty.addEventListener('input', sync);
+    $$('[data-q]', panel).forEach((b) => b.addEventListener('click', () => { qty.value = Math.max(1, Math.min(20, (parseInt(qty.value, 10) || 1) + Number(b.dataset.q))); sync(); }));
+    sync();
+    $('[data-go]', panel).addEventListener('click', () => {
+      const o = chosen();
+      const n = o.kind === 'print' ? Math.max(1, Math.min(20, parseInt(qty.value, 10) || 1)) : 1;
+      if (mode === 'cart') { cart.add(p.slug, o.id, n, o.kind); d.close(); toast('Added to your cart'); openCart(); return; }
+      store.set('yw_buynow', [{ slug: p.slug, option: o.id, qty: n }]);
+      location.href = 'checkout.html?now=1';
+    });
+  }
+
   /* ---------- photo cards ---------- */
   function cardHtml(p, cur) {
     const img = cover(p);
@@ -394,25 +445,42 @@
     const slugs = () => [...new Set($$('[data-zoom]', root).map((b) => b.dataset.zoom))];
     $$('[data-zoom]', root).forEach((b) => b.addEventListener('click', () => openProduct(b.dataset.zoom, slugs())));
     // Quick buttons on each card use the first way to buy (the digital file); the dialog offers every size.
+    // Quick buttons ask every time which one the buyer wants (digital file, A4 colour or A4 black & white print).
     $$('[data-add-card], [data-buy-card]', root).forEach((b) => b.addEventListener('click', async () => {
       const cat = await catalog();
       const p = findProduct(cat, b.dataset.addCard || b.dataset.buyCard);
-      const o = p && firstOption(p);
-      if (!o) return;
-      if (b.dataset.addCard) { cart.add(p.slug, o.id, 1, o.kind); toast('Added to your cart'); openCart(); return; }
-      store.set('yw_buynow', [{ slug: p.slug, option: o.id, qty: 1 }]);
-      location.href = 'checkout.html?now=1';
+      if (!p || !firstOption(p)) return;
+      chooseOption(cat, p, b.dataset.addCard ? 'cart' : 'buy');
     }));
   }
 
   async function renderShop() {
     const grid = $('[data-yw-shop]');
     if (!grid) return;
-    const cat = await catalog();
+    let cat = await catalog();
     if (!cat && $('.static-card', grid)) {
-      // The shop server is waking up or unreachable: keep the photos on the page and offer WhatsApp.
-      grid.insertAdjacentHTML('beforebegin', `<p class="yw-noscript">The shop is waking up. Refresh in a minute to buy online, or <a href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent('Hello Yasiru, I would like to buy a photo.')}" target="_blank" rel="noopener">buy on WhatsApp</a>.</p>`);
-      return;
+      // The shop server is waking up (it sleeps when nobody visits). Keep the photos on the page; a tap on one
+      // waits for the shop instead of reloading the page, then opens that photo.
+      grid.insertAdjacentHTML('beforebegin', `<p class="yw-noscript yw-waking">Opening the shop… this can take up to a minute. You can tap a photo now, or <a href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent('Hello Yasiru, I would like to buy a photo.')}" target="_blank" rel="noopener">buy on WhatsApp</a>.</p>`);
+      let pending = new URLSearchParams(location.search).get('photo');
+      let wait = null;
+      const onTap = (e) => {
+        const a = e.target.closest && e.target.closest('.static-card a[href*="photo="]');
+        if (!a) return;
+        e.preventDefault();
+        pending = new URL(a.href, location.href).searchParams.get('photo');
+        if (!wait) wait = layer('yw-modal yw-wait', `<button class="yw-x" type="button" data-close aria-label="Close">${ICON.close}</button><div class="yw-wait-in"><span class="yw-spin" aria-hidden="true"></span><p>Opening the shop for this photo…</p><small>The shop wakes up in under a minute. Please keep this page open.</small></div>`);
+      };
+      grid.addEventListener('click', onTap);
+      cat = await catalogWait();
+      grid.removeEventListener('click', onTap);
+      if (wait) { wait.close(); wait = null; }
+      if (!cat) {
+        $('.yw-waking') && ($('.yw-waking').innerHTML = `The shop is busy right now. Please try again in a few minutes, or <a href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent('Hello Yasiru, I would like to buy a photo.')}" target="_blank" rel="noopener">buy on WhatsApp</a>.`);
+        return;
+      }
+      $('.yw-waking') && $('.yw-waking').remove();
+      if (pending) { const u = new URL(location.href); u.searchParams.set('photo', pending); history.replaceState(null, '', u); }
     }
     if (!cat) {
       grid.innerHTML = `<div class="yw-offline glass"><h3>The online shop is opening soon.</h3><p>Message us to buy a print or the original file today.</p><a class="btn primary" href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent('Hello Yasiru, I would like to buy a photo.')}" target="_blank" rel="noopener">Message on WhatsApp</a></div>`;
