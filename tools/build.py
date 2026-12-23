@@ -26,8 +26,9 @@ PAGES = {
     'licensing.html': '', 'privacy-policy.html': '', 'terms.html': '', 'blog.html': 'blog',
     'blog-yala-leopards.html': 'blog', 'blog-bundala-birding.html': 'blog', 'blog-minneriya-gathering.html': 'blog',
     'blog-field-ethics.html': 'blog', 'blog-bird-camera-settings.html': 'blog',
+    'portfolio.html': 'portfolio',
 }
-NAV = [('home', 'index.html', 'Home'), ('about', 'about.html', 'About Us'), ('what', 'what-we-do.html', 'What We Do'),
+NAV = [('home', 'index.html', 'Home'), ('about', 'about.html', 'About Us'), ('portfolio', 'portfolio.html', 'Portfolio'), ('what', 'what-we-do.html', 'What We Do'),
        ('shop', 'shop.html', 'Shop'), ('blog', 'blog.html', 'Blog'), ('contact', 'contact.html', 'Contact Us')]
 
 WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.33 4.95L2.05 22l5.28-1.38a9.87 9.87 0 004.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2z"/></svg>'
@@ -201,8 +202,34 @@ def replace_block(s, start, end, new, marker):
 VIDEO_CREDIT = os.environ.get('VIDEO_CREDIT', 'Nature video: wild elephant in Sri Lanka by <a href="https://www.pexels.com/video/an-elephant-is-walking-through-the-brush-17222994/" target="_blank" rel="noopener">Hampie on Pexels</a> (Pexels licence).')
 
 
+def portfolio_blocks(s):
+    """Fill <!-- @pf-KEY --> blocks on portfolio.html from tools/portfolio.json.
+    Each slug's figure is copied from the About-page gallery, so a photo is described in one place."""
+    cfg = json.load(open('tools/portfolio.json'))
+    a = open('about.html', encoding='utf-8').read()
+    figs = {m.group(1): m.group(0) for m in re.finditer(r'<figure><img src="assets/photos/([a-z0-9-]+)-960\.webp".*?</figure>', a)}
+    empty = {'top': 'Yasiru\u2019s favourite photographs are being chosen. They will appear here soon.',
+             '2027': 'The 2027 season is about to begin. New photographs will appear here through the year.'}
+    for key in [k for k in cfg if not k.startswith('_')]:
+        if f'<!-- @pf-{key} -->' not in s:
+            continue
+        items = [figs[x] for x in cfg[key] if x in figs]
+        missing = [x for x in cfg[key] if x not in figs]
+        if missing:
+            print('portfolio: not in the About gallery, skipped:', ', '.join(missing))
+        if items:
+            new = '<div class="pf-grid">\n' + '\n'.join('  ' + f for f in items) + '\n</div>'
+        else:
+            new = f'<p class="pf-empty">{empty.get(key, "Photographs coming soon.")}</p>'
+        s = replace_block(s, None, None, new, f'pf-{key}')
+        s = re.sub(rf'(<button[^>]*data-pf="{re.escape(key)}"[^>]*>[^<]*<span class="pf-n">)\d*(</span>)', rf'\g<1>{len(items)}\2', s)
+    return s
+
+
 def process(page):
     s = open(page, encoding='utf-8').read()
+    if page == 'portfolio.html':
+        s = portfolio_blocks(s)
     active = PAGES[page]
     # head assets
     if '<!-- @head -->' not in s:

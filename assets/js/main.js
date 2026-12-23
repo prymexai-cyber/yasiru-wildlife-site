@@ -319,12 +319,40 @@
       $('.lbx-x', box).focus({ preventScroll: true });
     }
     window.YWLightbox = { open, close };
+    // portfolio page: Top Photos / year tabs, with #top, #2026 ... links
+    (function () {
+      const tabs = $$('.pf-bar [data-pf]');
+      if (!tabs.length) return;
+      const show = (key, push) => {
+        const tab = tabs.find((t) => t.dataset.pf === key);
+        if (!tab) return;
+        tabs.forEach((t) => {
+          const on = t === tab;
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+          t.tabIndex = on ? 0 : -1;
+          const panel = document.getElementById(t.getAttribute('aria-controls'));
+          if (panel) panel.hidden = !on;
+        });
+        if (push) history.replaceState(null, '', '#' + key);
+      };
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => show(t.dataset.pf, true));
+        t.addEventListener('keydown', (e) => {
+          const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+          if (!d) return;
+          const n = tabs[(i + d + tabs.length) % tabs.length];
+          n.focus(); show(n.dataset.pf, true);
+        });
+      });
+      const want = decodeURIComponent(location.hash.slice(1));
+      show(tabs.some((t) => t.dataset.pf === want) ? want : (tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0]).dataset.pf, false);
+    })();
     // plain photos on the page
     document.addEventListener('click', (e) => {
       const img = e.target.closest && e.target.closest('img[data-lightbox]');
       if (!img) return;
       e.preventDefault();
-      const all = $$('img[data-lightbox]');
+      const all = $$('img[data-lightbox]').filter((x) => x.offsetParent !== null); // only photos on show (portfolio tabs)
       const items = all.map((x) => ({ src: x.dataset.full || x.currentSrc || x.src, title: x.dataset.title || x.alt, sub: x.dataset.sub || '' }));
       open(items, all.indexOf(img));
     });
