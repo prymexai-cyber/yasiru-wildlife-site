@@ -222,7 +222,8 @@ def portfolio_blocks(s):
         else:
             new = f'<p class="pf-empty">{empty.get(key, "Photographs coming soon.")}</p>'
         s = replace_block(s, None, None, new, f'pf-{key}')
-        s = re.sub(rf'(<button[^>]*data-pf="{re.escape(key)}"[^>]*>[^<]*<span class="pf-n">)\d*(</span>)', rf'\g<1>{len(items)}\2', s)
+        label = f'{len(items)} photograph{"s" if len(items) != 1 else ""}' if items else 'Coming soon'
+        s = re.sub(rf'(<a class="pf-card"[^>]*data-pf="{re.escape(key)}"[^>]*>.*?<span class="pf-n">)[^<]*(</span>)', rf'\g<1>{label}\2', s, count=1, flags=re.S)
     return s
 
 

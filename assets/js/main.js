@@ -319,33 +319,34 @@
       $('.lbx-x', box).focus({ preventScroll: true });
     }
     window.YWLightbox = { open, close };
-    // portfolio page: Top Photos / year tabs, with #top, #2026 ... links
+    // portfolio page: cover cards for Top Photos and each year; a card opens its photos below (#top, #2026 ...)
     (function () {
-      const tabs = $$('.pf-bar [data-pf]');
-      if (!tabs.length) return;
-      const show = (key, push) => {
-        const tab = tabs.find((t) => t.dataset.pf === key);
-        if (!tab) return;
-        tabs.forEach((t) => {
-          const on = t === tab;
-          t.setAttribute('aria-selected', on ? 'true' : 'false');
-          t.tabIndex = on ? 0 : -1;
-          const panel = document.getElementById(t.getAttribute('aria-controls'));
-          if (panel) panel.hidden = !on;
+      const cards = $$('.pf-cards [data-pf]');
+      if (!cards.length) return;
+      const panels = $$('.pf-panel');
+      const show = (key, scroll) => {
+        let panel = null;
+        cards.forEach((c) => {
+          const on = c.dataset.pf === key;
+          c.classList.toggle('on', on);
+          if (on) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current');
         });
-        if (push) history.replaceState(null, '', '#' + key);
+        panels.forEach((p) => { p.hidden = p.id !== 'pf-' + key; if (!p.hidden) panel = p; });
+        if (panel && scroll) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return panel;
       };
-      tabs.forEach((t, i) => {
-        t.addEventListener('click', () => show(t.dataset.pf, true));
-        t.addEventListener('keydown', (e) => {
-          const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-          if (!d) return;
-          const n = tabs[(i + d + tabs.length) % tabs.length];
-          n.focus(); show(n.dataset.pf, true);
-        });
-      });
+      cards.forEach((c) => c.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (show(c.dataset.pf, true)) history.replaceState(null, '', '#' + c.dataset.pf);
+      }));
+      $$('[data-pf-back]').forEach((b) => b.addEventListener('click', (e) => {
+        e.preventDefault();
+        show('', false);
+        history.replaceState(null, '', location.pathname);
+        $('#collections').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
       const want = decodeURIComponent(location.hash.slice(1));
-      show(tabs.some((t) => t.dataset.pf === want) ? want : (tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0]).dataset.pf, false);
+      if (want) show(want, true);
     })();
     // plain photos on the page
     document.addEventListener('click', (e) => {
