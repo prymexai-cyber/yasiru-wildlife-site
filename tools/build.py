@@ -72,7 +72,7 @@ def footer(video_credit):
     </div>
     <div class="ft-grid">
       <div class="ft-about">
-        <p>Wild Sri Lanka, photographed with patience, natural light and respect for every animal. Full-resolution digital art for collectors around the world. Fine art prints are coming soon.</p>
+        <p>Wild Sri Lanka, photographed with patience, natural light and respect for every animal. Full-resolution digital art and unframed A4 prints for collectors around the world.</p>
         {SOCIAL}
       </div>
       <div class="footer-col">

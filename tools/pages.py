@@ -64,7 +64,7 @@ page('faq.html', 'FAQ', 'Answers about buying wildlife photographs from Yasiru G
     <div class="faq">
     <h2>Buying a photograph</h2>
     <details open><summary>What exactly do I get when I buy?</summary><p>A clean, full-resolution digital file of the photograph, without the watermark you see on the website, plus a PDF with the photo and your personal licence. You download it from My account, and we also email it to you. Each photo card in the shop shows the file size in pixels and the price.</p></details>
-    <details><summary>Do you sell printed photographs?</summary><p>Fine art prints are coming soon. Until then, every photograph is sold as a full-resolution digital file that you can print yourself at a good print lab. If you need a print urgently, <a href="{WA}" target="_blank" rel="noopener">message me</a>.</p></details>
+    <details><summary>Do you sell printed photographs?</summary><p>Yes. Every photograph in the shop can be ordered as an unframed A4 print (21 × 29.7 cm) in colour or black &amp; white. Delivery is by Domex inside Sri Lanka and DHL Express worldwide; the charge is shown at checkout. For other sizes, <a href="{WA}" target="_blank" rel="noopener">message me</a>.</p></details>
     <details><summary>Why are prices in US dollars, with rupees shown too?</summary><p>The shop charges in US dollars so buyers anywhere pay the same price. The amount in Sri Lankan rupees (LKR) is a guide using today's exchange rate; your bank or provider may use a slightly different rate.</p></details>
     <details><summary>Do I need an account?</summary><p>No. Choose <strong>Guest checkout</strong> and enter only your name and email. Your receipt and download link go to that email. You can set a password later with the "Forgot your password?" link, and your guest orders stay in your account.</p></details>
     <details><summary>I forgot my password.</summary><p>On the <a href="account.html">My account</a> page choose Log in, then <strong>Forgot your password?</strong>. Enter your email and we will send a link that works once, for one hour.</p></details>
@@ -89,20 +89,22 @@ page('faq.html', 'FAQ', 'Answers about buying wildlife photographs from Yasiru G
 {ACTIONS}''')
 
 # ---------------------------------------------------------------- Shipping
-page('shipping-returns.html', 'Shipping & Returns', 'How digital photographs are delivered, and shipping countries, charges and times for fine art prints (coming soon) from Yasiru Gunasinghe Wildlife Photography.',
- 'Help', 'Shipping &amp; Returns', 'Digital photographs arrive by download and email. Fine art prints are coming soon; this page shows how they will ship.', f'''
+page('shipping-returns.html', 'Shipping & Returns', 'How digital photographs are delivered, and shipping, charges and times for unframed A4 prints from Yasiru Gunasinghe Wildlife Photography.',
+ 'Help', 'Shipping &amp; Returns', 'Digital photographs arrive by download and email. Unframed A4 prints are shipped by courier with tracking.', f'''
     <h2>Digital photographs</h2>
     <p>There is nothing to ship. As soon as your payment is confirmed, the full-resolution file appears in <a href="account.html">My account</a> and is emailed to you. Card and crypto payments unlock at once; bank transfers and Payoneer are usually confirmed the same day.</p>
-    <h2>Fine art prints (coming soon)</h2>
-    <p>Prints are not on sale yet. When they launch, they will be printed to order on archival paper and shipped with tracking. The planned delivery is:</p>
-    <table class="info-table"><thead><tr><th>Destination</th><th>Delivery charge</th><th>Time</th></tr></thead><tbody>
-      <tr><td>Sri Lanka</td><td>USD 10</td><td>About 7 working days to print and pack, then 1–3 days by courier</td></tr>
-      <tr><td>All other countries</td><td>USD 35</td><td>About 7 working days to print and pack, then 7–21 days by international post or courier</td></tr>
+    <h2>Unframed A4 prints</h2>
+    <p>Prints are A4 (21 × 29.7 cm), in colour or black &amp; white, and sent without a frame in a protective sleeve with tracking. The delivery charge is added at checkout:</p>
+    <table class="info-table"><thead><tr><th>Destination</th><th>Courier</th><th>Delivery charge</th><th>Time</th></tr></thead><tbody>
+      <tr><td>Sri Lanka</td><td>Domex</td><td>Rs 500</td><td>About 3–5 working days to print and pack, then 1–3 days by courier</td></tr>
+      <tr><td>Asia</td><td>DHL Express</td><td>Rs 1,000</td><td>About 3–5 working days to print and pack, then 3–7 days</td></tr>
+      <tr><td>Europe and the rest of the world</td><td>DHL Express</td><td>Rs 1,500</td><td>About 3–5 working days to print and pack, then 4–10 days</td></tr>
     </tbody></table>
-    <p>Import duties or taxes in your country, if any, are paid by the buyer. Prints will ship to most countries; if we cannot ship to yours, we will tell you before you pay.</p>
+    <p class="small">Charges are set in Sri Lankan rupees and shown in US dollars at checkout at the day's exchange rate.</p>
+    <p>Import duties or taxes in your country, if any, are paid by the buyer. If we cannot ship to your country, we will tell you before you pay.</p>
     <h2>Returns</h2>
     <p><strong>Digital files</strong> cannot be returned once downloaded, because a copy cannot be given back. If a file is faulty or is not the photo you ordered, see the <a href="refund-policy.html">Refund Policy</a>.</p>
-    <p><strong>Prints</strong> (when available) that arrive damaged or with a printing fault will be reprinted and sent again free of charge. Send a photo of the print and the packaging within 7 days of delivery. Prints are made to order, so they cannot be returned for a change of mind.</p>
+    <p><strong>Prints</strong> that arrive damaged or with a printing fault will be reprinted and sent again free of charge. Send a photo of the print and the packaging within 7 days of delivery. Prints are made to order, so they cannot be returned for a change of mind.</p>
 {ACTIONS}''')
 
 # ---------------------------------------------------------------- Refund
@@ -111,7 +113,7 @@ page('refund-policy.html', 'Refund Policy', 'When and how refunds are given for 
     <h2>Digital photographs</h2>
     <p>Because a digital file cannot be returned, purchases are final once the file has been downloaded. You can ask for a full refund within <strong>14 days</strong> of payment if:</p>
     <ul><li>the file is faulty, damaged or will not open, and we cannot send a working copy;</li><li>you received a different photograph from the one you ordered and we cannot correct it;</li><li>you were charged twice for the same order;</li><li>you paid but have not downloaded the file and the photo has not been emailed to you yet.</li></ul>
-    <h2>Fine art prints (coming soon)</h2>
+    <h2>Unframed A4 prints</h2>
     <p>A damaged or faulty print is reprinted free of charge (see <a href="shipping-returns.html">Shipping &amp; Returns</a>). If a reprint is not possible, you get a full refund including delivery.</p>
     <h2>How to ask for a refund</h2>
     <ol class="steps"><li>Email <a href="mailto:{EMAIL}">{EMAIL}</a> or WhatsApp us with your order number and the reason.</li><li>We reply within 2 working days.</li><li>Approved refunds go back the way you paid: bank transfer to your account, Payoneer to your Payoneer account, card through PayHere, and crypto to a wallet address you give us (in the same coin, at the USD amount paid). Bank and international transfer charges may be deducted when they are outside our control.</li></ol>
@@ -165,7 +167,7 @@ page('terms.html', 'Terms & Conditions', 'The terms for using yasirugunasinghe.s
     <h2>Photographs and copyright</h2>
     <p>All photographs on this website are © Yasiru Gunasinghe. They may not be copied, downloaded, screenshotted for reuse, or used without a licence. Buying a photograph gives you the licence described on the <a href="licensing.html">Licensing</a> page; copyright stays with the photographer.</p>
     <h2>Orders and prices</h2>
-    <ul><li>Prices are in US dollars. Amounts in Sri Lankan rupees are a guide only.</li><li>An order is accepted when payment is confirmed. We may cancel and refund an order if a price was shown wrongly or a photo is no longer available.</li><li>Fine art prints are coming soon and cannot be ordered yet.</li></ul>
+    <ul><li>Prices are in US dollars. Amounts in Sri Lankan rupees are a guide only.</li><li>An order is accepted when payment is confirmed. We may cancel and refund an order if a price was shown wrongly or a photo is no longer available.</li><li>Prints are unframed A4 (colour or black &amp; white), made to order. The delivery charge is shown at checkout before you pay.</li></ul>
     <h2>Payments</h2>
     <p>You can pay by bank transfer, Payoneer, cryptocurrency or, where offered, card through PayHere. You are responsible for any fees your bank or wallet charges, and for sending crypto on the network shown. We never ask for card numbers, passwords or one-time codes.</p>
     <h2>Accounts</h2>
