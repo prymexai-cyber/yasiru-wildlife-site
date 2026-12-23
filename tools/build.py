@@ -213,8 +213,16 @@ def portfolio_blocks(s):
     for key in [k for k in cfg if not k.startswith('_')]:
         if f'<!-- @pf-{key} -->' not in s:
             continue
-        items = [figs[x] for x in cfg[key] if x in figs]
-        missing = [x for x in cfg[key] if x not in figs]
+        def own(e):
+            # a photo listed with its own files (e.g. the watermarked Top Photos), not from the About gallery
+            sl = e['slug']; sz = SIZES[sl]; big = max(sz['widths'])
+            mid = 960 if 960 in sz['widths'] else big
+            ss = ', '.join(f'assets/photos/{sl}-{w}.webp {w}w' for w in sz['widths'])
+            return (f'<figure><img src="assets/photos/{sl}-{mid}.webp" srcset="{ss}" sizes="(max-width: 900px) 50vw, 33vw" '
+                    f'alt="{html.escape(e["alt"])}" width="{sz["w"]}" height="{sz["h"]}" loading="lazy" decoding="async" data-lightbox="1" '
+                    f'data-full="assets/photos/{sl}-{big}.webp" data-title="{html.escape(e["title"])}" data-sub="{html.escape(e["sub"])}"></figure>')
+        items = [own(x) if isinstance(x, dict) else figs[x] for x in cfg[key] if isinstance(x, dict) or x in figs]
+        missing = [x for x in cfg[key] if not isinstance(x, dict) and x not in figs]
         if missing:
             print('portfolio: not in the About gallery, skipped:', ', '.join(missing))
         if items:

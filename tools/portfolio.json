@@ -1,6 +1,79 @@
 {
   "_note": "Photo slugs shown on portfolio.html, in order. The photo must also be in the About-page gallery.",
-  "top": [],
+  "top": [
+    {
+      "slug": "top-still-waters",
+      "title": "Still Waters",
+      "sub": "White Pekin Duck",
+      "alt": "A white Pekin duck swimming on dark rippling water beside rocks"
+    },
+    {
+      "slug": "top-taking-a-sip",
+      "title": "Taking a Sip",
+      "sub": "Canada Goose",
+      "alt": "A Canada goose dipping its head to drink from green rippling water"
+    },
+    {
+      "slug": "top-bad-hair-day",
+      "title": "Bad Hair Day",
+      "sub": "Toque Macaque, Sri Lanka",
+      "alt": "A Toque Macaque with a swept-back tuft of hair sitting on leaf litter"
+    },
+    {
+      "slug": "top-grey-sentinel",
+      "title": "The Grey Sentinel",
+      "sub": "Tufted Grey Langur, Sri Lanka",
+      "alt": "A Tufted Grey Langur sitting upright on red earth"
+    },
+    {
+      "slug": "top-forest-floor-wanderer",
+      "title": "Forest Floor Wanderer",
+      "sub": "Muscovy Duck, Sri Lanka",
+      "alt": "A white Muscovy duck walking on the forest floor"
+    },
+    {
+      "slug": "top-hidden-hunter",
+      "title": "Hidden Hunter",
+      "sub": "Changeable Hawk-Eagle, Sri Lanka",
+      "alt": "A crested Changeable Hawk-Eagle perched deep among branches"
+    },
+    {
+      "slug": "top-the-sentinel",
+      "title": "The Sentinel",
+      "sub": "Red-wattled Lapwing, Sri Lanka",
+      "alt": "A Red-wattled Lapwing walking across dry ground"
+    },
+    {
+      "slug": "top-morning-watch",
+      "title": "Morning Watch",
+      "sub": "Oriental Magpie-Robin, Sri Lanka",
+      "alt": "An Oriental Magpie-Robin perched on wires against a green background"
+    },
+    {
+      "slug": "top-curious-look",
+      "title": "The Curious Look",
+      "sub": "Red-vented Bulbul, Sri Lanka",
+      "alt": "A Red-vented Bulbul on a black cable with palm leaves behind"
+    },
+    {
+      "slug": "top-crowned-pigeon",
+      "title": "Western Crowned Pigeon",
+      "sub": "Photographed in captivity",
+      "alt": "A crowned pigeon with a lacy crest and red eye standing in grass"
+    },
+    {
+      "slug": "top-the-lookout",
+      "title": "The Lookout",
+      "sub": "Common Myna, Sri Lanka",
+      "alt": "A Common Myna perched on a green ledge looking out"
+    },
+    {
+      "slug": "top-before-the-rain",
+      "title": "Before the Rain",
+      "sub": "Lone dead tree under storm clouds, Sri Lanka",
+      "alt": "A lone dead tree on red earth under dark storm clouds"
+    }
+  ],
   "2026": [
     "toque-macaque-bad-hair-day",
     "palm-squirrel-wires",
