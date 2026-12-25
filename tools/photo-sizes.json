@@ -565,5 +565,23 @@
       960,
       1600
     ]
+  },
+  "full-moon-lunar-portrait": {
+    "w": 977,
+    "h": 977,
+    "widths": [
+      480,
+      720,
+      960
+    ]
+  },
+  "top-full-moon-lunar-portrait": {
+    "w": 977,
+    "h": 977,
+    "widths": [
+      480,
+      720,
+      960
+    ]
   }
 }

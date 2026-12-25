@@ -2,6 +2,12 @@
   "_note": "Photo slugs shown on portfolio.html, in order. The photo must also be in the About-page gallery.",
   "top": [
     {
+      "slug": "top-full-moon-lunar-portrait",
+      "title": "Lunar Portrait",
+      "sub": "Full moon, Sri Lanka",
+      "alt": "The full moon against a black sky, its craters and bright crater rays sharply visible"
+    },
+    {
       "slug": "top-still-waters",
       "title": "Still Waters",
       "sub": "White Pekin Duck",
@@ -75,6 +81,7 @@
     }
   ],
   "2026": [
+    "full-moon-lunar-portrait",
     "toque-macaque-bad-hair-day",
     "palm-squirrel-wires",
     "red-vented-bulbul-curious",
