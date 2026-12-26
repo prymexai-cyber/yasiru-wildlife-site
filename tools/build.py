@@ -26,7 +26,7 @@ PAGES = {
     'licensing.html': '', 'privacy-policy.html': '', 'terms.html': '', 'blog.html': 'blog',
     'blog-yala-leopards.html': 'blog', 'blog-bundala-birding.html': 'blog', 'blog-minneriya-gathering.html': 'blog',
     'blog-field-ethics.html': 'blog', 'blog-bird-camera-settings.html': 'blog',
-    'portfolio.html': 'portfolio', 'links.html': '',
+    'portfolio.html': 'portfolio', 'links.html': 'social',
 }
 NAV = [('home', 'index.html', 'Home'), ('about', 'about.html', 'About Us'), ('portfolio', 'portfolio.html', 'Portfolio'), ('what', 'what-we-do.html', 'What We Do'),
        ('shop', 'shop.html', 'Shop'), ('blog', 'blog.html', 'Blog'), ('contact', 'contact.html', 'Contact Us')]
@@ -40,7 +40,14 @@ def wa_link(msg):
 
 
 def header(active):
-    items = ''.join(f'<li><a href="{href}"{" class=\"active\" aria-current=\"page\"" if key == active else ""}>{label}</a></li>' for key, href, label in NAV)
+    def li(key, href, label):
+        a = f'<a href="{href}"{" class=\"active\" aria-current=\"page\"" if key == active else ""}>{label}</a>'
+        if key == 'contact':
+            sub_active = ' class="active" aria-current="page"' if active == 'social' else ''
+            return (f'<li class="has-sub">{a}<ul class="sub" aria-label="More contact">'
+                    f'<li><a href="links.html"{sub_active}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Social Media</a></li></ul></li>')
+        return f'<li>{a}</li>'
+    items = ''.join(li(key, href, label) for key, href, label in NAV)
     return f'''<header>
   <div class="navbar glass">
     <a href="index.html" class="brand" aria-label="Yasiru Gunasinghe Wildlife Photography, home">

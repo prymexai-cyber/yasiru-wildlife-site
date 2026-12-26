@@ -474,3 +474,16 @@ hr{border-color:rgba(255,255,255,.12);}
 .yw-wait-in small{color:rgba(255,255,255,.6);}
 .yw-spin{width:38px;height:38px;border:2px solid rgba(255,255,255,.2);border-top-color:#a9cdb4;border-radius:50%;animation:ywspin 1s linear infinite;}
 @keyframes ywspin{to{transform:rotate(360deg)}}
+
+/* Contact > Social Media dropdown */
+.navbar nav li.has-sub{position:relative;}
+.navbar nav ul.sub{display:block;position:absolute;top:calc(100% + 10px);left:50%;transform:translate(-50%,-6px);opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .22s ease,transform .22s ease,visibility 0s linear .22s;list-style:none;margin:0;padding:6px;min-width:180px;
+  background:rgba(14,17,15,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.45);z-index:60;}
+.navbar nav ul.sub::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px;}
+.navbar nav li.has-sub:hover>ul.sub,.navbar nav li.has-sub:focus-within>ul.sub{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition-delay:0s;}
+.navbar nav ul.sub a{display:flex;align-items:center;gap:9px;white-space:nowrap;padding:10px 14px;border-radius:10px;}
+.navbar nav ul.sub a:hover,.navbar nav ul.sub a.active{background:rgba(255,255,255,.08);color:#fff;}
+.mobile-menu a[href="links.html"]{padding-left:34px;opacity:.85;font-size:.92em;}
+.navbar.glass{overflow:visible;}
+.navbar.glass::after{border-radius:inherit;}
