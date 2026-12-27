@@ -93,7 +93,12 @@
     }
   ],
   "2026": [
-    "indian-peahen",
+    {
+      "slug": "indian-peahen",
+      "title": "The Quiet Queen",
+      "sub": "Indian Peafowl (peahen)",
+      "alt": "A peahen with a fan-shaped crest and shimmering green neck standing among dry twigs, with green grass behind"
+    },
     "toco-toucan",
     "full-moon-lunar-portrait",
     "toque-macaque-bad-hair-day",
