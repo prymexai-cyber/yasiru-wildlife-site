@@ -2,6 +2,12 @@
   "_note": "Photo slugs shown on portfolio.html, in order. The photo must also be in the About-page gallery.",
   "top": [
     {
+      "slug": "top-indian-peahen",
+      "title": "The Quiet Queen",
+      "sub": "Indian Peafowl (peahen)",
+      "alt": "A peahen with a fan-shaped crest and shimmering green neck standing among dry twigs, with green grass behind"
+    },
+    {
       "slug": "top-toco-toucan",
       "title": "Toco Toucan",
       "sub": "Toco Toucan",
@@ -87,6 +93,7 @@
     }
   ],
   "2026": [
+    "indian-peahen",
     "toco-toucan",
     "full-moon-lunar-portrait",
     "toque-macaque-bad-hair-day",
