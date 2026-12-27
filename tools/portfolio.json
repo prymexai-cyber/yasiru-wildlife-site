@@ -2,6 +2,12 @@
   "_note": "Photo slugs shown on portfolio.html, in order. The photo must also be in the About-page gallery.",
   "top": [
     {
+      "slug": "top-toco-toucan",
+      "title": "Toco Toucan",
+      "sub": "Toco Toucan",
+      "alt": "A Toco Toucan with its huge orange and yellow bill and blue eye ring standing on grass, with soft golden bokeh behind"
+    },
+    {
       "slug": "top-full-moon-lunar-portrait",
       "title": "Lunar Portrait",
       "sub": "Full moon, Sri Lanka",
@@ -81,6 +87,7 @@
     }
   ],
   "2026": [
+    "toco-toucan",
     "full-moon-lunar-portrait",
     "toque-macaque-bad-hair-day",
     "palm-squirrel-wires",
