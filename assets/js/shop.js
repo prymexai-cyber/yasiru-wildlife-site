@@ -375,7 +375,7 @@
     $('[data-now]', panel).addEventListener('click', () => {
       const o = chosen();
       store.set('yw_buynow', [{ slug: p.slug, option: o.id, qty: o.kind === 'digital' ? 1 : parseInt(qty.value, 10) || 1 }]);
-      location.href = 'checkout.html?now=1';
+      location.href = '/checkout?now=1';
     });
   }
 
@@ -445,7 +445,7 @@
       const n = o.kind === 'print' ? Math.max(1, Math.min(20, parseInt(qty.value, 10) || 1)) : 1;
       if (mode === 'cart') { cart.add(p.slug, o.id, n, o.kind); d.close(); toast('Added to your cart'); openCart(); return; }
       store.set('yw_buynow', [{ slug: p.slug, option: o.id, qty: n }]);
-      location.href = 'checkout.html?now=1';
+      location.href = '/checkout?now=1';
     });
   }
 
@@ -628,7 +628,7 @@
         const r = await call('POST', '/auth/reset', { token, password: f.password.value });
         store.set('yw_token', r.token);
         store.set('yw_customer', r.customer);
-        history.replaceState(null, '', 'account.html');
+        history.replaceState(null, '', '/account');
         toast('Password saved. You are logged in.');
         renderAccount();
       } catch (ex) { err.textContent = errText(ex); err.hidden = false; btn.disabled = false; }
@@ -747,7 +747,7 @@
           btn.textContent = 'Opening crypto payment…';
           try { const r = await call('POST', `/orders/${order.no}/crypto`); location.href = r.url; return; } catch { /* the account page offers a retry */ }
         }
-        location.href = `account.html?order=${order.no}&new=1`;
+        location.href = `/account?order=${order.no}&new=1`;
       } catch (ex) {
         if (ex.code === 'item_unavailable' && ex.details) cart.save(cart.items().filter((i) => !ex.details.includes(i.slug)));
         err.textContent = errText(ex);
@@ -808,7 +808,7 @@
       const timer = setInterval(async () => {
         tries++;
         const o = await call('GET', `/orders/${focus}`).catch(() => null);
-        if ((o && o.paymentStatus === 'paid') || tries > 40) { clearInterval(timer); if (o && o.paymentStatus === 'paid') { history.replaceState(null, '', `account.html?order=${focus}`); renderAccount(); } }
+        if ((o && o.paymentStatus === 'paid') || tries > 40) { clearInterval(timer); if (o && o.paymentStatus === 'paid') { history.replaceState(null, '', `/account?order=${focus}`); renderAccount(); } }
       }, 15000);
     }
   }

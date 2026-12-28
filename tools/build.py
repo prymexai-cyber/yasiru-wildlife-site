@@ -394,6 +394,35 @@ def bundle():
     subprocess.run([ESBUILD, '/tmp/_b.js', '--minify', '--target=es2019', '--outfile=assets/js/app.min.js', '--log-level=warning'], check=True)
 
 
+# ---------- clean addresses: yasirugunasinghe.space/about instead of /about.html ----------
+LOCAL = None
+def clean_links(page):
+    global LOCAL
+    if LOCAL is None:
+        LOCAL = {f[:-5] for f in os.listdir('.') if f.endswith('.html')}
+    s = open(page, encoding='utf-8').read()
+    def fix(m):
+        attr, name, rest = m.group(1), m.group(2), m.group(3) or ''
+        if name not in LOCAL: return m.group(0)
+        return f'{attr}="{"/" if name == "index" else "/" + name}{rest}"'
+    s2 = re.sub(r'\b(href|content)="(?:https://yasirugunasinghe\.space/|/|\./)?([a-z0-9-]+)\.html([?#][^"]*)?"', fix, s)
+    s2 = re.sub(r'https://yasirugunasinghe\.space/([a-z0-9-]+)\.html', lambda m: 'https://yasirugunasinghe.space/' + ('' if m.group(1) == 'index' else m.group(1)) if m.group(1) in LOCAL else m.group(0), s2)
+    # Old .html links (emails, bookmarks) still open; the address bar is tidied without a reload.
+    tidy = '<script>(function(){var p=location.pathname;if(/\\.html$/.test(p)){history.replaceState(null,"",(p.replace(/(^|\\/)index\\.html$/,"$1").replace(/\\.html$/,""))+location.search+location.hash);}})();</script>'
+    if 'id="yw-clean-url"' not in s2:
+        s2 = s2.replace('<!-- @head -->', '<!-- @head -->\n' + tidy.replace('<script>', '<script id="yw-clean-url">'), 1)
+    if s2 != s: open(page, 'w', encoding='utf-8').write(s2)
+
+def sitemap():
+    skip = {'checkout', 'account', 'gallery', '404'}
+    urls = []
+    for p in PAGES:
+        n = p[:-5]
+        if n in skip or not os.path.exists(p): continue
+        urls.append(f'  <url><loc>https://yasirugunasinghe.space/{"" if n == "index" else n}</loc><lastmod>{date.today().isoformat()}</lastmod></url>')
+    open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(urls) + '\n</urlset>\n')
+
+
 if __name__ == '__main__':
     annotate_gallery()
     bundle()
@@ -404,4 +433,8 @@ if __name__ == '__main__':
     for p in PAGES:
         if os.path.exists(p):
             process(p)
+    for p in PAGES:
+        if os.path.exists(p):
+            clean_links(p)
+    sitemap()
     print('built', ', '.join(p for p in PAGES if os.path.exists(p)))
