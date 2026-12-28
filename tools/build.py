@@ -62,7 +62,7 @@ def header(active):
         if len(items) == 1:
             return f'<li><a href="{href}"{cur}>{label}</a></li>'
         subs = ''.join(
-            f'<li><a href="{h}"{" class=\"active\" aria-current=\"page\"" if k == active else ""}><span class="sub-t">{t}</span><small lang="si">{si}</small></a></li>'
+            f'<li><a href="{h}"{" class=\"active\" aria-current=\"page\"" if k == active else ""}><span class="sub-t">{t}</span></a></li>'
             for k, h, t, si in items)
         return f'<li class="has-sub"><a href="{href}"{cur}>{label}{CHEV}</a><ul class="sub" aria-label="{label}">{subs}</ul></li>'
     items = ''.join(li(*g) for g in NAV)

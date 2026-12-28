@@ -218,7 +218,7 @@ def species():
         body.append(f'<section class="xbox" id="{ids[g]}"><div class="wrap">{head(g.upper(), e(g), blurbs[g])}<div class="xsp-grid">{"".join(cards)}</div></div></section>')
     body.append(f'<section class="xbox"><div class="wrap"><div class="xcta glass reveal"><h2>Want one of these on your wall?</h2><p>Every photograph here is in the shop as a full-resolution file or an A4 print.</p><a class="btn primary" href="shop.html">Visit the shop</a></div></div></section>')
     page('species.html', 'Species Library', 'The animals, birds and night skies in Yasiru Gunasinghe’s photographs: names in English, Sinhala and Latin, short notes and facts.',
-         banner('oriental-magpie-robin-perch', 'Species Library · සතුන්ගේ විස්තර', 'Meet the <em>wild.</em>', f'{len(SPECIES)} species from my photographs, with their names in English, Sinhala and Latin, and a few things worth knowing about each.', '60% 45%'),
+         banner('oriental-magpie-robin-perch', 'Species Library', 'Meet the <em>wild.</em>', f'{len(SPECIES)} species from my photographs, with their names in English, Sinhala and Latin, and a few things worth knowing about each.', '60% 45%'),
          '\n'.join(body), og='oriental-magpie-robin-perch')
 
 
@@ -230,7 +230,7 @@ def publications():
 <section class="xbox" id="postcards"><div class="wrap">{head('WILDLIFE POSTCARD COLLECTION', 'Postcards', 'Designed from my own photographs.')}{postcards()}</div></section>
 <section class="xbox" id="magazine"><div class="wrap">{head('WILDLIFE MAGAZINE', 'Magazine', '')}<div class="xitems xitems-one">{magazine()}</div></div></section>'''
     page('publications.html', 'Publications: Books, Calendars & Postcards', 'Wildlife photo books, free calendars, postcards and the Wild Lanka magazine by Sri Lankan wildlife photographer Yasiru Gunasinghe.',
-         banner('western-crowned-pigeon', 'Publications · පොත් සහ කැලැන්ඩර්', 'Books, calendars <em>&amp; postcards.</em>', 'My photographs in pages you can keep: a free photo book, a free calendar, postcards to send and a magazine on the way.'),
+         banner('western-crowned-pigeon', 'Publications', 'Books, calendars <em>&amp; postcards.</em>', 'My photographs in pages you can keep: a free photo book, a free calendar, postcards to send and a magazine on the way.'),
          body, og='western-crowned-pigeon')
 
 
@@ -244,12 +244,12 @@ def conservation():
     ]
     grid = ''.join(f'<div class="xcard glass reveal"><h3>{t}</h3><p>{p}</p></div>' for t, p in cards)
     helps = ['Plant native trees and flowering shrubs; they feed sunbirds, bulbuls and butterflies.', 'Put out a shallow bowl of clean water for birds in the dry months.', 'Never feed monkeys or wild animals by the roadside; it puts them in danger.', 'Keep your distance from nests and young animals, and keep the noise down in national parks.', 'Take your rubbish home, especially plastic, from forests, lakes and beaches.', 'Support and join groups that protect wildlife, such as WNPS.']
-    body = f'''<section class="xbox"><div class="wrap">{head('CONSERVATION · සංරක්ෂණ ව්‍යාපෘති', 'Photography with <em>respect.</em>', 'I photograph wildlife to share it, and sharing it should help protect it. This is how I work, and how you can help.')}
+    body = f'''<section class="xbox"><div class="wrap">{head('CONSERVATION', 'Photography with <em>respect.</em>', 'I photograph wildlife to share it, and sharing it should help protect it. This is how I work, and how you can help.')}
 <div class="xcards">{grid}</div></div></section>
 <section class="xbox"><div class="wrap">{head('HOW YOU CAN HELP', 'Small things that <em>matter.</em>')}<ol class="xlist reveal">{''.join(f'<li>{h}</li>' for h in helps)}</ol></div></section>
 <section class="xbox"><div class="wrap"><div class="xcta glass reveal"><h2>Working on a conservation project?</h2><p>I am happy to share photographs with conservation groups, schools and researchers. Tell me about your project.</p><a class="btn primary" href="contact.html">Get in touch</a></div></div></section>'''
     page('conservation.html', 'Conservation', 'How wildlife photographer Yasiru Gunasinghe works with respect for animals, his WNPS membership, free educational resources, and how you can help Sri Lanka’s wildlife.',
-         banner('tufted-grey-langur', 'Conservation · සංරක්ෂණ', 'Protect what <em>we love.</em>', 'Wildlife photography should leave nothing behind but footprints, and help more people care about the wild.', '50% 35%'),
+         banner('tufted-grey-langur', 'Conservation', 'Protect what <em>we love.</em>', 'Wildlife photography should leave nothing behind but footprints, and help more people care about the wild.', '50% 35%'),
          body, og='tufted-grey-langur')
 
 
@@ -262,10 +262,10 @@ def awards():
         ('Online', 'Work shared worldwide', 'Photographs published on Behance, Flickr, 500px, Instagram, Facebook and YouTube.'),
     ]
     tl = ''.join(f'<li class="reveal"><span class="xtl-y">{y}</span><div><h3>{t}</h3><p>{p}</p></div></li>' for y, t, p in rows)
-    body = f'''<section class="xbox"><div class="wrap">{head('AWARDS &amp; RECOGNITION · සම්මාන සහ පිළිගැනීම්', 'Milestones', 'Competition results and awards will be listed here as they come. These are the milestones so far.')}<ol class="xtl">{tl}</ol></div></section>
+    body = f'''<section class="xbox"><div class="wrap">{head('AWARDS &amp; RECOGNITION', 'Milestones', 'Competition results and awards will be listed here as they come. These are the milestones so far.')}<ol class="xtl">{tl}</ol></div></section>
 <section class="xbox"><div class="wrap"><div class="xcta glass reveal"><h2>Organising a competition or exhibition?</h2><p>I would love to take part. Send me the details.</p><a class="btn primary" href="contact.html">Contact me</a></div></div></section>'''
     page('awards.html', 'Awards & Recognition', 'Milestones, memberships and recognition for Sri Lankan wildlife photographer Yasiru Gunasinghe.',
-         banner('changeable-hawk-eagle-2024', 'Awards · සම්මාන', 'Milestones <em>so far.</em>', 'A young photographer’s path, one photograph at a time.'),
+         banner('changeable-hawk-eagle-2024', 'Awards', 'Milestones <em>so far.</em>', 'A young photographer’s path, one photograph at a time.'),
          body, og='changeable-hawk-eagle-2024')
 
 
