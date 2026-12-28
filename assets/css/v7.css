@@ -484,6 +484,137 @@ hr{border-color:rgba(255,255,255,.12);}
 .navbar nav li.has-sub:hover>ul.sub,.navbar nav li.has-sub:focus-within>ul.sub{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition-delay:0s;}
 .navbar nav ul.sub a{display:flex;align-items:center;gap:9px;white-space:nowrap;padding:10px 14px;border-radius:10px;}
 .navbar nav ul.sub a:hover,.navbar nav ul.sub a.active{background:rgba(255,255,255,.08);color:#fff;}
-.mobile-menu a[href="links.html"]{padding-left:34px;opacity:.85;font-size:.92em;}
 .navbar.glass{overflow:visible;}
 .navbar.glass::after{border-radius:inherit;}
+
+/* ---------- grouped menu (Dec 2026): dropdowns with a Sinhala caption, accordion on phones ---------- */
+.navbar nav a .nav-chev{margin-left:5px;vertical-align:1px;opacity:.75;transition:transform .2s ease;}
+.navbar nav li.has-sub:hover>a .nav-chev,.navbar nav li.has-sub:focus-within>a .nav-chev{transform:rotate(180deg);}
+.navbar nav ul.sub{min-width:250px;padding:8px;}
+.navbar nav ul.sub a{flex-direction:column;align-items:flex-start;gap:3px;padding:11px 14px;letter-spacing:.04em;text-transform:none;}
+.navbar nav ul.sub .sub-t{font-size:14px;font-weight:600;color:#fff;letter-spacing:.02em;}
+.navbar nav ul.sub small{font-size:12.5px;color:rgba(255,255,255,.62);letter-spacing:0;font-family:"Noto Sans Sinhala","Iskoola Pota",system-ui,sans-serif;}
+@media (max-width:1180px){.navbar nav,.navbar nav ul{display:none;}.nav-toggle{display:flex;flex:0 0 auto;width:40px;height:40px;}.navbar .yw-tools{margin-left:auto;}}
+@media (min-width:1181px){.navbar nav,.navbar nav>ul{display:flex;}.nav-toggle{display:none;}.navbar nav{margin:0 10px;}.navbar nav ul{gap:2px;}.navbar nav>ul>li>a{padding:9px 12px;letter-spacing:.11em;}}
+.mobile-menu.mm-grouped{justify-content:flex-start;align-items:stretch;gap:0;overflow-y:auto;padding:96px 24px 40px;-webkit-overflow-scrolling:touch;}
+.mm-grouped .mm-group{border-bottom:1px solid var(--glass-border,rgba(0,0,0,.12));max-width:520px;width:100%;margin:0 auto;}
+.mm-grouped .mm-head{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:16px 4px;font-family:var(--display);font-weight:300;font-size:30px;color:var(--ink);cursor:pointer;text-align:left;}
+.mm-grouped a.mm-head{text-decoration:none;}
+.mm-grouped .mm-head svg{width:22px;height:22px;transition:transform .25s ease;opacity:.6;}
+.mm-grouped .mm-group.open .mm-head svg{transform:rotate(180deg);}
+.mm-grouped .mm-list{display:none;flex-direction:column;padding:0 4px 14px;}
+.mm-grouped .mm-group.open .mm-list{display:flex;}
+.mm-grouped .mm-list a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;font-family:var(--body,inherit);font-size:18px;font-weight:500;color:var(--ink);}
+.mm-grouped .mm-list a small{font-size:13px;color:var(--mist,#6b726c);font-family:"Noto Sans Sinhala","Iskoola Pota",system-ui,sans-serif;font-weight:400;}
+.mm-grouped .mm-list a.active{background:rgba(31,61,42,.08);color:var(--green-deep);}
+.mm-grouped a.mm-head.active{color:var(--green-deep);font-style:italic;}
+.mm-grouped .mm-foot{max-width:520px;margin:24px auto 0;width:100%;}
+
+/* ---------- lightbox description ---------- */
+.lbx-desc{display:block;max-width:640px;margin:8px auto 0;font-size:13.5px;line-height:1.6;color:rgba(255,255,255,.78);font-weight:300;}
+
+/* ---------- section pages: Species, Publications, Conservation, Awards, shop boxes ---------- */
+.xp{padding-bottom:40px;}
+.xbox{padding:70px 0 10px;scroll-margin-top:90px;}
+.xbox + .xbox{border-top:1px solid rgba(255,255,255,.08);}
+.section-pad.xbox{padding-top:60px;}
+.xp-head{max-width:680px;margin-bottom:38px;}
+.xp-head h2{font-family:var(--display);font-weight:300;font-size:clamp(32px,4.4vw,54px);line-height:1.05;margin-top:14px;color:var(--ink);}
+.xp-head h2 em{font-style:italic;color:#a9cdb4;}
+.xp-head p{color:var(--mist);margin-top:14px;line-height:1.7;}
+.xtabs{display:flex;flex-wrap:wrap;gap:10px;margin:40px 0 10px;}
+.xtabs a{padding:11px 18px;border-radius:999px;border:1px solid var(--glass-border);background:rgba(255,255,255,.04);font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);transition:background .25s,border-color .25s;}
+.xtabs a:hover{background:rgba(169,205,180,.14);border-color:#a9cdb4;}
+.xtabs a span{opacity:.6;margin-left:4px;}
+.section-pad .xtabs{margin:0 0 46px;}
+/* items: books, calendar, magazine */
+.xitems{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+.xitems-one{grid-template-columns:1fr;}
+.xitem{display:flex;flex-direction:column;border:1px solid var(--glass-border);border-radius:20px;overflow:hidden;background:rgba(255,255,255,.03);}
+.xitems-one .xitem{flex-direction:row;}
+.xitems-one .xitem-media{flex:0 0 min(40%,380px);}
+.xitem-media{position:relative;background:#0b0f0c;display:flex;align-items:center;justify-content:center;padding:28px;aspect-ratio:4/4.4;}
+.xitems-one .xitem-media{aspect-ratio:auto;}
+.xitem-media>img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45));}
+.xitem-status{position:absolute;top:14px;left:14px;padding:6px 11px;border-radius:999px;background:#a9cdb4;color:#0b0f0c;font:600 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;}
+.xitem-body{padding:24px 26px 28px;display:flex;flex-direction:column;gap:10px;flex:1;}
+.xitems-one .xitem-body{justify-content:center;padding:36px 40px;}
+.xitem-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#a9cdb4;}
+.xitem-body h3{font-family:var(--display);font-weight:400;font-size:26px;line-height:1.15;color:var(--ink);}
+.xitem-body p{color:var(--mist);font-size:14.5px;line-height:1.7;}
+.xitem-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:8px;}
+.xitems-one .xitem-btns{margin-top:10px;}
+.xitem-btns .btn{padding:13px 20px;font-size:11px;}
+/* CSS covers for titles still being made */
+.xcover{position:relative;width:min(240px,70%);aspect-ratio:3/4;border-radius:4px 10px 10px 4px;overflow:hidden;box-shadow:0 22px 40px rgba(0,0,0,.5),inset 6px 0 10px rgba(0,0,0,.35);}
+.xcover-mag{border-radius:3px;aspect-ratio:210/297;}
+.xcover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.xcover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 40%,rgba(0,0,0,.6));}
+.xcover-in{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;padding:18px 16px;color:#fff;}
+.xcover-k{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;opacity:.85;}
+.xcover-in strong{font-family:var(--display);font-weight:400;font-size:26px;line-height:1.02;margin-top:8px;}
+.xcover-mag .xcover-in strong{font-family:var(--body);font-weight:800;font-size:40px;letter-spacing:-.02em;line-height:.88;order:-1;margin:0 0 6px;}
+.xcover-f{margin-top:auto;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;opacity:.9;}
+/* postcards */
+.xpcs{display:flex;flex-direction:column;gap:26px;}
+.xpcs-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;}
+.xpcs-head>div{max-width:620px;}
+.xpcs-head h3{font-family:var(--display);font-weight:400;font-size:26px;margin:6px 0 8px;color:var(--ink);}
+.xpcs-head p{color:var(--mist);font-size:14.5px;line-height:1.7;}
+.xpc-row{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;align-items:end;margin-bottom:24px;}
+.xpc{margin:0;}
+.xpc img{width:100%;border-radius:6px;box-shadow:0 14px 30px rgba(0,0,0,.45);cursor:zoom-in;transition:transform .35s ease;}
+.xpc img:hover{transform:translateY(-4px) rotate(-.6deg);}
+.xpc figcaption{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-family:var(--display);font-size:16px;color:var(--ink);}
+.xpc figcaption small{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#a9cdb4;align-self:center;}
+#postcards [data-yw-postcards].yw-grid{margin-bottom:24px;}
+/* species */
+.xsp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+.xsp{display:flex;flex-direction:column;border:1px solid var(--glass-border);border-radius:20px;overflow:hidden;background:rgba(255,255,255,.03);scroll-margin-top:90px;}
+.xsp-media{aspect-ratio:4/3;overflow:hidden;background:#0b0f0c;}
+.xsp-media img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;transition:transform .8s cubic-bezier(.2,.7,.2,1);}
+.xsp:hover .xsp-media img{transform:scale(1.04);}
+.xsp-body{padding:22px 24px 26px;display:flex;flex-direction:column;gap:10px;}
+.xsp-body h3{font-family:var(--display);font-weight:400;font-size:25px;color:var(--ink);}
+.xsp-names{font-size:14px;color:#a9cdb4;}
+.xsp-names [lang=si]{font-family:"Noto Sans Sinhala","Iskoola Pota","Nirmala UI",var(--body);}
+.xsp-body p{color:var(--mist);font-size:14.5px;line-height:1.7;}
+.xsp-facts{list-style:none;margin:2px 0;padding:0;display:flex;flex-direction:column;gap:7px;}
+.xsp-facts li{position:relative;padding-left:18px;font-size:13.5px;line-height:1.6;color:var(--ink);}
+.xsp-facts li:before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:#a9cdb4;}
+.xsp-body .xsp-photo,.xsp-body .xsp-more{font-size:13px;border-top:1px solid var(--glass-border);padding-top:10px;}
+.xsp-body .xsp-more{border:0;padding:0;}
+.xsp-photo b{color:var(--ink);font-weight:600;}
+/* conservation / awards */
+.xcards{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;}
+.xcard{padding:30px 30px 32px;border-radius:20px;}
+.xcard h3{font-family:var(--display);font-weight:400;font-size:23px;color:var(--ink);margin-bottom:10px;}
+.xcard p{color:var(--mist);font-size:14.5px;line-height:1.75;}
+.xlist{counter-reset:x;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,1fr);gap:16px 34px;}
+.xlist li{counter-increment:x;position:relative;padding:16px 0 16px 52px;border-top:1px solid var(--glass-border);color:var(--ink);line-height:1.6;}
+.xlist li:before{content:counter(x,decimal-leading-zero);position:absolute;left:0;top:16px;font-family:var(--mono);font-size:12px;color:#a9cdb4;}
+.xtl{list-style:none;padding:0;margin:0;border-left:1px solid rgba(169,205,180,.4);}
+.xtl li{display:grid;grid-template-columns:110px 1fr;gap:20px;padding:0 0 34px 28px;position:relative;}
+.xtl li:before{content:"";position:absolute;left:-6px;top:6px;width:11px;height:11px;border-radius:50%;background:#a9cdb4;}
+.xtl-y{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#a9cdb4;padding-top:4px;}
+.xtl h3{font-family:var(--display);font-weight:400;font-size:22px;color:var(--ink);}
+.xtl p{color:var(--mist);margin-top:6px;line-height:1.7;}
+.xcta{padding:46px 40px;text-align:center;border-radius:22px;margin:10px 0 30px;}
+.xcta h2{font-family:var(--display);font-weight:300;font-size:clamp(26px,3.4vw,40px);color:var(--ink);}
+.xcta p{color:var(--mist);margin:12px auto 24px;max-width:520px;line-height:1.7;}
+@media (max-width:1100px){.xitems,.xsp-grid{grid-template-columns:repeat(2,1fr);}.xpc-row{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:700px){
+  .xbox{padding:50px 0 6px;}
+  .xitems,.xsp-grid,.xcards,.xlist{grid-template-columns:1fr;}
+  .xitems-one .xitem{flex-direction:column;}
+  .xitems-one .xitem-media{flex:none;aspect-ratio:4/4;}
+  .xitems-one .xitem-body{padding:24px 22px 28px;}
+  .xpc-row{gap:16px;}
+  .xpc figcaption{font-size:14px;flex-direction:column;gap:2px;}
+  .xtabs{gap:8px;margin-top:28px;}
+  .xtabs a{padding:9px 13px;font-size:10px;}
+  .xtl li{grid-template-columns:1fr;gap:4px;}
+  .xcta{padding:34px 22px;}
+}
+[data-yw-postcards] .yw-card-media{background:#0b0f0c;}
+[data-yw-postcards] .yw-card-media img{object-fit:contain;padding:14px;}

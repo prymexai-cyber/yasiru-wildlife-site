@@ -23,13 +23,29 @@ PAGES = {
     'index.html': 'home', 'about.html': 'about', 'what-we-do.html': 'what', 'shop.html': 'shop',
     'contact.html': 'contact', 'checkout.html': 'shop', 'account.html': '',
     'expeditions.html': 'what', 'faq.html': '', 'shipping-returns.html': '', 'refund-policy.html': '',
-    'licensing.html': '', 'privacy-policy.html': '', 'terms.html': '', 'blog.html': 'blog',
+    'licensing.html': 'licensing', 'privacy-policy.html': '', 'terms.html': '', 'blog.html': 'blog',
+    'species.html': 'species', 'publications.html': 'pubs', 'conservation.html': 'cons', 'awards.html': 'awards',
     'blog-yala-leopards.html': 'blog', 'blog-bundala-birding.html': 'blog', 'blog-minneriya-gathering.html': 'blog',
     'blog-field-ethics.html': 'blog', 'blog-bird-camera-settings.html': 'blog',
     'portfolio.html': 'portfolio', 'links.html': 'social',
 }
-NAV = [('home', 'index.html', 'Home'), ('about', 'about.html', 'About Us'), ('portfolio', 'portfolio.html', 'Portfolio'), ('what', 'what-we-do.html', 'What We Do'),
-       ('shop', 'shop.html', 'Shop'), ('blog', 'blog.html', 'Blog'), ('contact', 'contact.html', 'Contact Us')]
+CHEV = '<svg class="nav-chev" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+# Top-level menu: (label, href, [(key, href, title, Sinhala caption), ...]). A group with one item has no dropdown.
+NAV = [
+    ('Home', 'index.html', [('home', 'index.html', 'Home', 'හොඳම Wildlife Photos සහ හැඳින්වීම')]),
+    ('Portfolio', 'portfolio.html', [('portfolio', 'portfolio.html', 'Portfolio', 'වෘත්තීය ඡායාරූප එකතුව'),
+                                     ('species', 'species.html', 'Species Library', 'සතුන්ගේ විස්තර')]),
+    ('Shop', 'shop.html', [('shop', 'shop.html', 'Fine Art Prints', 'මුද්‍රිත ඡායාරූප සහ shop එක'),
+                           ('pubs', 'publications.html', 'Publications', 'පොත්, කැලැන්ඩර් සහ postcards'),
+                           ('licensing', 'licensing.html', 'Licensing', 'ඡායාරූප භාවිත අයිතිය')]),
+    ('Stories', 'blog.html', [('blog', 'blog.html', 'Stories', 'Wildlife articles'),
+                              ('cons', 'conservation.html', 'Conservation', 'සංරක්ෂණ ව්‍යාපෘති')]),
+    ('About', 'about.html', [('about', 'about.html', 'About Yasiru', 'වෘත්තීය හැඳින්වීම'),
+                             ('awards', 'awards.html', 'Awards', 'සම්මාන සහ පිළිගැනීම්'),
+                             ('what', 'what-we-do.html', 'What We Do', 'සේවාවන්')]),
+    ('Contact', 'contact.html', [('contact', 'contact.html', 'Contact', 'වෘත්තීය සම්බන්ධතා'),
+                                 ('social', 'links.html', 'Social Media', 'සමාජ මාධ්‍ය')]),
+]
 
 WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.33 4.95L2.05 22l5.28-1.38a9.87 9.87 0 004.71 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2z"/></svg>'
 
@@ -40,14 +56,16 @@ def wa_link(msg):
 
 
 def header(active):
-    def li(key, href, label):
-        a = f'<a href="{href}"{" class=\"active\" aria-current=\"page\"" if key == active else ""}>{label}</a>'
-        if key == 'contact':
-            sub_active = ' class="active" aria-current="page"' if active == 'social' else ''
-            return (f'<li class="has-sub">{a}<ul class="sub" aria-label="More contact">'
-                    f'<li><a href="links.html"{sub_active}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Social Media</a></li></ul></li>')
-        return f'<li>{a}</li>'
-    items = ''.join(li(key, href, label) for key, href, label in NAV)
+    def li(label, href, items):
+        on = any(k == active for k, *_ in items)
+        cur = ' class="active" aria-current="page"' if on and len(items) == 1 else (' class="active"' if on else '')
+        if len(items) == 1:
+            return f'<li><a href="{href}"{cur}>{label}</a></li>'
+        subs = ''.join(
+            f'<li><a href="{h}"{" class=\"active\" aria-current=\"page\"" if k == active else ""}><span class="sub-t">{t}</span><small lang="si">{si}</small></a></li>'
+            for k, h, t, si in items)
+        return f'<li class="has-sub"><a href="{href}"{cur}>{label}{CHEV}</a><ul class="sub" aria-label="{label}">{subs}</ul></li>'
+    items = ''.join(li(*g) for g in NAV)
     return f'''<header>
   <div class="navbar glass">
     <a href="index.html" class="brand" aria-label="Yasiru Gunasinghe Wildlife Photography, home">
@@ -308,6 +326,61 @@ def process(page):
     open(page, 'w', encoding='utf-8').write(s)
 
 
+# ---------- photo descriptions on every gallery photo, and the gallery list the shop uses ----------
+# Store product names that are the same photograph under another title (so the shop doesn't show it twice).
+ALIASES = {
+    'changeable-hawk-eagle': ['Changeable Hawk-Eagle', 'Changeable Hawk Eagle'],
+    'oriental-darters-pair': ['Oriental Darters'],
+    'white-pekin-duck': ['White Pekin Duck'],
+    'toque-macaque': ['Toque Macaque'],
+    'dimbulagala-mountain-view': ['Dimbulagala Mountain View', 'Dimbulagala'],
+    'oriental-darter': ['Oriental Darter'],
+    'common-myna-rooftop': ['Common Myna'],
+    'changeable-hawk-eagle-2024': ['Changeable Hawk-Eagle 2024'],
+    'the-morning-catch': ['Common Tailorbird', 'Tailorbird'],
+    'house-sparrow-male': ['House Sparrow'],
+    'palm-squirrel-wires': ['Palm Squirrel'],
+    'red-vented-bulbul-curious': ['Red Vented Bulbul', 'Red-vented Bulbul'],
+}
+GROUP_OF = {'kataragama': 'Culture', 'dimbulagala': 'Landscapes', 'drowned-trees': 'Landscapes', 'lone-fisherman': 'Landscapes', 'storm-tree': 'Birds'}
+
+def annotate_gallery():
+    import json, html as _h
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from photo_info import PHOTOS, SPECIES
+    sizes = json.load(open('tools/photo-sizes.json'))
+    items, seen = [], set()
+    for page in ('about.html', 'index.html', 'portfolio.html'):
+        if not os.path.exists(page): continue
+        s = open(page, encoding='utf-8').read()
+        def fix(m):
+            tag = m.group(0)
+            f = re.search(r'data-full="assets/photos/([a-z0-9-]+?)-\d+\.webp"', tag)
+            if not f or f.group(1) not in PHOTOS: return tag
+            slug = f.group(1); title, sp, desc = PHOTOS[slug]
+            old = re.search(r'data-title="([^"]*)"', tag)
+            oldt = _h.unescape(old.group(1)) if old else ''
+            tag = re.sub(r' data-desc="[^"]*"', '', tag)
+            if old: tag = tag.replace(old.group(0), f'data-title="{_h.escape(title)}"')
+            tag = tag.replace(' data-lightbox=', f' data-desc="{_h.escape(desc)}" data-lightbox=', 1)
+            if page == 'about.html' and slug not in seen:
+                seen.add(slug)
+                sub = re.search(r'data-sub="([^"]*)"', tag)
+                spn = SPECIES[sp]['name'] if sp else ''
+                grp = SPECIES[sp]['group'] if sp else next((v for k, v in GROUP_OF.items() if slug.startswith(k)), 'Sri Lanka')
+                sz = sizes.get(slug, {})
+                ws = sz.get('widths') or []
+                items.append(dict(s=slug, t=title, sp=spn, c=grp, d=desc, sub=_h.unescape(sub.group(1)) if sub else spn,
+                                  a=sorted({x for x in [oldt, title] + ALIASES.get(slug, []) if x}),
+                                  img=f.group(0)[len('data-full="'):-1], th=f'assets/photos/{slug}-{720 if 720 in ws else min(ws)}.webp' if ws else f.group(0)[len('data-full="'):-1],
+                                  w=sz.get('w', 1000), h=sz.get('h', 1000)))
+            return tag
+        s2 = re.sub(r'<img [^>]*data-lightbox[^>]*>', fix, s)
+        if s2 != s: open(page, 'w', encoding='utf-8').write(s2)
+    with open('assets/js/gallery-data.js', 'w', encoding='utf-8') as fh:
+        fh.write('window.YW_GALLERY=' + json.dumps(items, ensure_ascii=False, separators=(',', ':')) + ';\n')
+
+
 def bundle():
     css_common = ['assets/css/fonts.css', 'assets/css/style.css', 'assets/css/shop.css', 'assets/css/v3.css', 'assets/css/v4.css', 'assets/css/v5.css', 'assets/css/v6.css', 'assets/css/v7.css']
     css_home = css_common[:3] + ['assets/css/home.css'] + css_common[3:]
@@ -316,12 +389,13 @@ def bundle():
         open('/tmp/_b.css', 'w').write(src)
         subprocess.run([ESBUILD, '/tmp/_b.css', '--minify', '--outfile=' + out, '--log-level=warning'], check=True)
         # esbuild keeps url() paths relative to the input; fonts.css uses ../fonts which is right for assets/css/
-    js = '\n;'.join(open(f).read() for f in ['yashwild.js', 'assets/js/main.js', 'assets/js/shop.js'])
+    js = '\n;'.join(open(f).read() for f in ['yashwild.js', 'assets/js/gallery-data.js', 'assets/js/main.js', 'assets/js/shop.js'])
     open('/tmp/_b.js', 'w').write(js)
     subprocess.run([ESBUILD, '/tmp/_b.js', '--minify', '--target=es2019', '--outfile=assets/js/app.min.js', '--log-level=warning'], check=True)
 
 
 if __name__ == '__main__':
+    annotate_gallery()
     bundle()
     for p in PAGES:
         if os.path.exists(p):

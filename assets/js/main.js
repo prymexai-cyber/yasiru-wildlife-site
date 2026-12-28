@@ -28,7 +28,43 @@
     const build = () => {
       if (built) return;
       built = true;
-      $$('a', nav).forEach((a) => menu.appendChild(a.cloneNode(true)));
+      // Grouped menu: a group with sub-pages opens like an accordion; single links stay plain.
+      menu.classList.add('mm-grouped');
+      const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+      $$(':scope > ul > li', nav).forEach((li, i) => {
+        const top = $(':scope > a', li);
+        const subs = $$(':scope > ul.sub a', li);
+        const g = document.createElement('div');
+        g.className = 'mm-group';
+        if (!subs.length) {
+          const a = top.cloneNode(true);
+          a.classList.add('mm-head');
+          g.appendChild(a);
+        } else {
+          const id = 'mmg' + i;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'mm-head';
+          b.setAttribute('aria-expanded', 'false');
+          b.setAttribute('aria-controls', id);
+          b.innerHTML = `<span>${top.childNodes[0].textContent}</span>${chev}`;
+          const list = document.createElement('div');
+          list.className = 'mm-list';
+          list.id = id;
+          subs.forEach((a) => {
+            const c = document.createElement('a');
+            c.href = a.getAttribute('href');
+            if (a.classList.contains('active')) { c.classList.add('active'); c.setAttribute('aria-current', 'page'); }
+            const t = $('.sub-t', a), sm = $('small', a);
+            c.innerHTML = `${t ? t.textContent : a.textContent}${sm ? `<small lang="si">${sm.textContent}</small>` : ''}`;
+            list.appendChild(c);
+          });
+          b.addEventListener('click', () => { const o = !g.classList.contains('open'); g.classList.toggle('open', o); b.setAttribute('aria-expanded', String(o)); });
+          if (top.classList.contains('active')) { g.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
+          g.append(b, list);
+        }
+        menu.appendChild(g);
+      });
       const foot = document.createElement('div');
       foot.className = 'mm-foot';
       foot.innerHTML = '<a href="https://wa.me/94740875089" target="_blank" rel="noopener">WhatsApp Sri Lanka +94 74 087 5089</a><a href="https://wa.me/14028087890" target="_blank" rel="noopener">WhatsApp USA +1 (402) 808-7890</a>';
@@ -263,7 +299,7 @@
       const pre = new Image();
       pre.onload = pre.onerror = () => { img.src = it.src; img.alt = it.title || ''; img.classList.remove('loading'); };
       pre.src = it.src;
-      $('.lbx-cap', box).innerHTML = `<strong>${esc(it.title || '')}</strong>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}`;
+      $('.lbx-cap', box).innerHTML = `<strong>${esc(it.title || '')}</strong>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}${it.desc ? `<span class="lbx-desc">${esc(it.desc)}</span>` : ''}`;
       $('.lbx-count', box).textContent = list.length > 1 ? `${at + 1} / ${list.length}` : '';
       const act = $('[data-lbx-act]', box);
       act.hidden = !it.action;
@@ -354,7 +390,7 @@
       if (!img) return;
       e.preventDefault();
       const all = $$('img[data-lightbox]').filter((x) => x.offsetParent !== null); // only photos on show (portfolio tabs)
-      const items = all.map((x) => ({ src: x.dataset.full || x.currentSrc || x.src, title: x.dataset.title || x.alt, sub: x.dataset.sub || '' }));
+      const items = all.map((x) => ({ src: x.dataset.full || x.currentSrc || x.src, title: x.dataset.title || x.alt, sub: x.dataset.sub || '', desc: x.dataset.desc || '' }));
       open(items, all.indexOf(img));
     });
   })();

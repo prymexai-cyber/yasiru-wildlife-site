@@ -173,8 +173,34 @@
     if (!data || !data.products) return data;
     const key = (p) => String(p.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     const rank = (p) => { const k = key(p); const a = LEAD.indexOf(k); if (a >= 0) return a; const b = LAST.indexOf(k); return b >= 0 ? 1000 + b : 100; };
+    if (data._merged) return data;
     data.products = data.products.filter((p) => !HIDE.includes(key(p))).map((p, i) => [p, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map((x) => x[0]);
+    mergeGallery(data, key);
+    data._merged = true;
     return data;
+  }
+  // Every photograph in the gallery is in the shop. A gallery photo with no store product yet is shown
+  // as "on request" (WhatsApp), and store products without a description borrow the gallery one.
+  function mergeGallery(data, key) {
+    const gal = window.YW_GALLERY || [];
+    const used = new Set();
+    const extra = [];
+    gal.forEach((g) => {
+      if (g.s === 'eurasian-spoonbill') return;
+      const names = (g.a || []).map((n) => String(n).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim());
+      const hit = data.products.find((p) => !used.has(p.slug) && p.category !== 'Postcards' && names.includes(key(p)));
+      if (hit) {
+        used.add(hit.slug);
+        if (!hit.description) hit.description = g.d;
+        return;
+      }
+      extra.push({
+        slug: 'photo-' + g.s, name: g.t, category: g.c, price: 0, finalPrice: 0, options: [], currency: 'USD',
+        description: g.d, specs: g.sp ? [{ label: 'Species', value: g.sp }] : [], images: [{ type: 'image', full: g.img, thumb: g.th, w: g.w, h: g.h }],
+        onRequest: true,
+      });
+    });
+    data.products = data.products.concat(extra);
   }
   const findProduct = (cat, slug) => cat && cat.products.find((p) => p.slug === slug);
   const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -288,7 +314,7 @@
       dig ? ['Delivery', 'By email and in My account, after payment'] : null,
       opts.some((o) => o.kind === 'print') ? ['Prints', 'A4 (21 × 29.7 cm), colour or black & white. Unframed (without frame).'] : null,
       opts.some((o) => o.kind === 'print') ? ['Print delivery', `${cat.site.localCourier || 'Domex'} in ${cat.site.localCountry}: ${feeTextOf(cat.site, cat.site.deliveryFee)}. ${cat.site.intlCourier || 'DHL Express'} to Asia: ${feeTextOf(cat.site, cat.site.asiaDeliveryFee ?? cat.site.intlDeliveryFee)}. Europe and the rest of the world: ${feeTextOf(cat.site, cat.site.intlDeliveryFee)}.`] : null,
-      soon.length ? ['Fine art prints', 'Coming soon'] : null,
+      soon.length ? ['Larger prints (A3, A2)', 'Coming soon. A4 prints are available now.'] : null,
     ].filter(Boolean);
     const nav = (list || []).filter((s) => findProduct(cat, s));
     const at = nav.indexOf(p.slug);
@@ -303,7 +329,7 @@
           ${p.category ? `<p class="pv-cat">${esc(p.category)}</p>` : ''}
           <div class="pv-head"><h3 class="pv-title">${esc(p.name)}</h3><p class="pv-range">${esc(range)}${dig && cur === 'USD' ? `<small>${esc(lkr(lo))}</small>` : ''}</p></div>
           ${p.description ? `<p class="pv-desc">${esc(p.description)}</p>` : ''}
-          ${enquire ? `<p class="yw-note">${p.sold ? 'This photo is not for sale right now.' : 'Prints, original files and licensing for this photograph are available on request.'}</p>
+          ${enquire ? `<p class="yw-note">${p.sold ? 'This photo is not for sale right now.' : 'This photograph is available on request: the full-resolution digital file, an A4 print (colour or black & white) or licensing. Message us and we will send the price.'}</p>
           <a class="pv-btn solid" target="_blank" rel="noopener" href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent(`Hello Yasiru, I'm interested in your photograph "${p.name}".`)}">Enquire on WhatsApp</a>` : `
           <label class="pv-field"><span>Format &amp; size</span>
             <select data-pv-opt>${all.map((o, k) => `<option value="${esc(o.id)}" data-kind="${esc(o.kind)}" ${o.available === false ? 'disabled' : ''} ${k === 0 ? 'selected' : ''}>${esc(optLabel(o))}</option>`).join('')}</select></label>
@@ -430,12 +456,13 @@
     return `<article class="yw-card">
       <button type="button" class="yw-card-media protected" data-zoom="${esc(p.slug)}" aria-label="${esc(p.name)}: view">
         ${img ? `<img src="${esc(img.thumb)}" alt="${esc(p.name)}${p.category ? ', ' + esc(p.category.toLowerCase()) : ''} photographed in Sri Lanka" loading="lazy" draggable="false" width="${img.w || 800}" height="${img.h || 1000}">` : ''}
-        ${p.sold ? '<span class="yw-badge">Not for sale</span>' : p.featured ? '<span class="yw-badge gold">Featured</span>' : ''}
+        ${p.sold ? '<span class="yw-badge">Not for sale</span>' : p.onRequest ? '<span class="yw-badge">On request</span>' : p.featured ? '<span class="yw-badge gold">Featured</span>' : ''}
         <span class="yw-card-cta">View</span>
       </button>
       <div class="yw-card-body"><div><h3><button type="button" class="yw-card-title" data-open="${esc(p.slug)}">${esc(p.name)}</button></h3><span class="yw-muted">${esc([p.category, (p.specs || []).find((s) => /location/i.test(s.label))?.value].filter(Boolean).join(' · '))}</span>
         ${o ? `<span class="yw-card-size">${esc(o.kind === 'digital' ? 'Digital' : 'Print')} · ${esc(sizeText(p, o))}</span>` : ''}</div>
-        <strong>${esc(fromPrice(p, cur))}${o ? lkrTag(o.finalPrice, cur) : ''}</strong></div>
+        <strong>${esc(p.onRequest ? 'On request' : fromPrice(p, cur))}${o ? lkrTag(o.finalPrice, cur) : ''}</strong></div>
+      ${p.onRequest ? `<div class="yw-card-actions"><a class="btn primary" target="_blank" rel="noopener" href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent(`Hello Yasiru, I'm interested in your photograph "${p.name}".`)}">Ask on WhatsApp</a></div>` : ''}
       ${o ? `<div class="yw-card-actions"><button type="button" class="btn" data-add-card="${esc(p.slug)}">Add to cart</button><button type="button" class="btn primary" data-buy-card="${esc(p.slug)}">Buy now</button></div>` : ''}
     </article>`;
   }
@@ -488,7 +515,12 @@
     }
     const cur = cat.site.currency;
     const limit = parseInt(grid.dataset.limit || '0', 10);
-    let products = cat.products;
+    let products = cat.products.filter((p) => p.category !== 'Postcards');
+    const pcGrid = $('[data-yw-postcards]');
+    if (pcGrid) {
+      const pcs = cat.products.filter((p) => p.category === 'Postcards');
+      if (pcs.length) { pcGrid.className = 'yw-grid'; pcGrid.innerHTML = pcs.map((p) => cardHtml(p, cur)).join(''); wireCards(pcGrid); }
+    }
     const filters = $('[data-yw-filters]');
     const draw = (category) => {
       const list = products.filter((p) => !category || p.category === category);
@@ -974,7 +1006,7 @@
     const section = box.closest('section');
     const cat = await catalog();
     if (!cat || !cat.products.length) { if (section) section.hidden = true; return; }
-    box.innerHTML = cat.products.filter((p) => !p.sold).slice(0, parseInt(box.dataset.limit || '6', 10)).map((p) => cardHtml(p, cat.site.currency)).join('');
+    box.innerHTML = cat.products.filter((p) => !p.sold && !p.onRequest && p.category !== 'Postcards').slice(0, parseInt(box.dataset.limit || '6', 10)).map((p) => cardHtml(p, cat.site.currency)).join('');
     wireCards(box);
   }
 
@@ -986,7 +1018,7 @@
     const workSection = $('[data-home-work-section]');
     if (!cat || !cat.products.length) { if (workSection) workSection.hidden = true; return; }
     const cur = cat.site.currency;
-    const list = cat.products.filter((p) => !p.sold && cover(p));
+    const list = cat.products.filter((p) => !p.sold && !p.onRequest && p.category !== 'Postcards' && cover(p));
     const price = (p) => fromPrice(p, cur);
     const byName = (n) => list.find((p) => p.name.trim().toLowerCase() === String(n || '').trim().toLowerCase());
     const latest = $('[data-home-latest]');
