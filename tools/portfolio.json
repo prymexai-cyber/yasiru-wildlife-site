@@ -2,6 +2,12 @@
   "_note": "Photo slugs shown on portfolio.html, in order. The photo must also be in the About-page gallery.",
   "top": [
     {
+      "slug": "top-red-vented-bulbul-puffed-up",
+      "title": "All Puffed Up",
+      "sub": "Red-vented Bulbul, Sri Lanka",
+      "alt": "A Red-vented Bulbul with its black crest raised and feathers fluffed into a round ball, perched on a cable against soft green and pink bokeh"
+    },
+    {
       "slug": "top-indian-peahen",
       "title": "The Quiet Queen",
       "sub": "Indian Peafowl (peahen)",
@@ -93,6 +99,7 @@
     }
   ],
   "2026": [
+    "red-vented-bulbul-puffed-up",
     {
       "slug": "indian-peahen",
       "title": "The Quiet Queen",

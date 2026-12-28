@@ -621,5 +621,25 @@
       720,
       771
     ]
+  },
+  "red-vented-bulbul-puffed-up": {
+    "w": 2249,
+    "h": 2249,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
+  },
+  "top-red-vented-bulbul-puffed-up": {
+    "w": 2249,
+    "h": 2249,
+    "widths": [
+      480,
+      720,
+      960,
+      1600
+    ]
   }
 }
