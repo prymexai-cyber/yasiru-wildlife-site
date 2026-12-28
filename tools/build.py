@@ -108,7 +108,10 @@ def footer(video_credit):
       </div>
       <div class="footer-col">
         <h2 class="ft-h">Explore</h2>
-        <a href="shop.html">Shop digital art</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="shop.html">Shop &amp; fine art prints</a>
+        <a href="publications.html">Books &amp; calendars</a>
+        <a href="species.html">Species Library</a>
         <a href="expeditions.html">Expeditions</a>
         <a href="licensing.html">Licensing</a>
         <a href="account.html">My account &amp; orders</a>
@@ -154,8 +157,10 @@ def head_assets(page, body=''):
     # the full-screen banner photo (Pexels CDN) is the largest thing on screen: connect early and load it first
     m = re.search(r'<img class="(?:pban-img|vhero-media)" src="([^"]+)" srcset="([^"]+)" sizes="([^"]+)"', body)
     if m:
-        hero = ('\n<link rel="preconnect" href="https://images.pexels.com">'
+        hero = (('\n<link rel="preconnect" href="https://images.pexels.com">' if 'pexels.com' in m.group(1) else '') +
                 f'\n<link rel="preload" as="image" href="{m.group(1)}" imagesrcset="{m.group(2)}" imagesizes="{m.group(3)}" fetchpriority="high">')
+    if page in ('shop.html', 'checkout.html', 'account.html', 'index.html', 'contact.html'):
+        hero += '\n<link rel="preconnect" href="https://yash-wild-store.onrender.com" crossorigin>'
     return (f'''<link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/fraunces-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -237,9 +242,11 @@ def portfolio_blocks(s):
     Each slug's figure is copied from the About-page gallery, so a photo is described in one place."""
     cfg = json.load(open('tools/portfolio.json'))
     a = open('about.html', encoding='utf-8').read()
-    figs = {m.group(1): m.group(0) for m in re.finditer(r'<figure><img src="assets/photos/([a-z0-9-]+)-960\.webp".*?</figure>', a)}
+    figs = {m.group(1): m.group(0) for m in re.finditer(r'<figure><img src="assets/photos/([a-z0-9-]+)-\d+\.webp".*?</figure>', a)}
     empty = {'top': 'Yasiru\u2019s favourite photographs are being chosen. They will appear here soon.',
-             '2027': 'The 2027 season is about to begin. New photographs will appear here through the year.'}
+             '2027': 'The 2027 season is about to begin. New photographs will appear here through the year.',
+             'reptiles': 'No reptile or amphibian photographs yet. New ones will appear here as I take them.',
+             'insects': 'No butterfly or insect photographs yet. New ones will appear here as I take them.'}
     for key in [k for k in cfg if not k.startswith('_')]:
         if f'<!-- @pf-{key} -->' not in s:
             continue
@@ -402,10 +409,12 @@ def clean_links(page):
         LOCAL = {f[:-5] for f in os.listdir('.') if f.endswith('.html')}
     s = open(page, encoding='utf-8').read()
     def fix(m):
-        attr, name, rest = m.group(1), m.group(2), m.group(3) or ''
+        attr, dom, name, rest = m.group(1), m.group(2) or '', m.group(3), m.group(4) or ''
         if name not in LOCAL: return m.group(0)
-        return f'{attr}="{"/" if name == "index" else "/" + name}{rest}"'
-    s2 = re.sub(r'\b(href|content)="(?:https://yasirugunasinghe\.space/|/|\./)?([a-z0-9-]+)\.html([?#][^"]*)?"', fix, s)
+        base = 'https://yasirugunasinghe.space' if dom.startswith('https') else ''
+        return f'{attr}="{base}{"/" if name == "index" else "/" + name}{rest}"'
+    s2 = re.sub(r'\b(href|content)="(https://yasirugunasinghe\.space/|/|\./)?([a-z0-9-]+)\.html([?#][^"]*)?"', fix, s)
+    s2 = re.sub(r'\b(href|content)="/(about|shop|index)?"', lambda m: m.group(0), s2)
     s2 = re.sub(r'https://yasirugunasinghe\.space/([a-z0-9-]+)\.html', lambda m: 'https://yasirugunasinghe.space/' + ('' if m.group(1) == 'index' else m.group(1)) if m.group(1) in LOCAL else m.group(0), s2)
     # Old .html links (emails, bookmarks) still open; the address bar is tidied without a reload.
     tidy = '<script>(function(){var p=location.pathname;if(/\\.html$/.test(p)){history.replaceState(null,"",(p.replace(/(^|\\/)index\\.html$/,"$1").replace(/\\.html$/,""))+location.search+location.hash);}})();</script>'
@@ -423,6 +432,56 @@ def sitemap():
     open('sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(urls) + '\n</urlset>\n')
 
 
+# ---------- SEO: every page gets a tidy title, description, Open Graph and Twitter tags ----------
+DESC = {
+    'index.html': 'Wildlife photography from Sri Lanka by Yasiru Gunasinghe, WNPS member: birds, mammals and night skies as digital files and A4 prints, plus a free photo book and calendar.',
+    'expeditions.html': 'Wildlife photography trips in Sri Lanka with Yasiru Gunasinghe: Yala, Wilpattu and Minneriya. Seasons, what is included and how to book.',
+    'faq.html': 'Answers about buying photographs from Yasiru Gunasinghe: downloads, A4 prints, prices in USD and LKR, payments, licensing and delivery.',
+    'shop.html': 'Buy wildlife photographs by Yasiru Gunasinghe as full-resolution digital files or unframed A4 prints, plus photo books, postcards and calendars.',
+    'account.html': 'Your Yasiru Gunasinghe Wildlife Photography account: orders, digital downloads and print tracking in one place.',
+    'checkout.html': 'Secure checkout for digital photographs and A4 prints from Yasiru Gunasinghe Wildlife Photography. No account needed.',
+    'links.html': 'All of Yasiru Gunasinghe’s links in one place: website, shop, free photo book and calendar, and every social media profile.',
+}
+TITLE = {'index.html': 'Yasiru Gunasinghe | Wildlife Photographer, Sri Lanka'}
+NOINDEX = {'account.html', 'checkout.html'}
+OG_DEFAULT = 'https://yasirugunasinghe.space/assets/photos/oriental-darter.jpg'
+
+def seo(page):
+    s = open(page, encoding='utf-8').read()
+    if 'http-equiv="refresh"' in s: return
+    s0 = s
+    if page in TITLE: s = re.sub(r'<title>.*?</title>', f'<title>{html.escape(TITLE[page], quote=False)}</title>', s, count=1, flags=re.S)
+    t = re.search(r'<title>(.*?)</title>', s, re.S)
+    if t and len(html.unescape(t.group(1))) > 65:
+        s = s.replace(t.group(0), t.group(0).replace(' | Yasiru Gunasinghe Wildlife Photography', ' | Yasiru Gunasinghe'), 1)
+        t = re.search(r'<title>(.*?)</title>', s, re.S)
+    title = html.unescape(t.group(1)).strip() if t else 'Yasiru Gunasinghe Wildlife Photography'
+    if page in DESC:
+        s = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{html.escape(DESC[page])}">', s, count=1)
+    d = re.search(r'<meta name="description" content="([^"]*)">', s)
+    desc = html.unescape(d.group(1)) if d else ''
+    canon = re.search(r'<link rel="canonical" href="([^"]+)"', s)
+    url = canon.group(1) if canon else 'https://yasirugunasinghe.space/' + ('' if page == 'index.html' else page[:-5])
+    if not canon:
+        s = s.replace('<!-- @head -->', f'<link rel="canonical" href="{url}">\n<!-- @head -->', 1)
+    img = re.search(r'<meta property="og:image" content="([^"]+)"', s)
+    image = img.group(1) if img else OG_DEFAULT
+    while html.unescape(image) != image: image = html.unescape(image)
+    # rebuild the social tags in one block
+    s = re.sub(r'\n?<meta (?:property="og:[a-z_:]+"|name="twitter:[a-z]+") content="[^"]*">', '', s)
+    s = re.sub(r'\n?<meta name="robots" content="[^"]*">', '', s)
+    tags = [('property', 'og:type', 'website'), ('property', 'og:site_name', 'Yasiru Gunasinghe Wildlife Photography'),
+            ('property', 'og:title', title), ('property', 'og:description', desc), ('property', 'og:url', url),
+            ('property', 'og:image', image), ('property', 'og:locale', 'en_GB'),
+            ('name', 'twitter:card', 'summary_large_image'), ('name', 'twitter:title', title),
+            ('name', 'twitter:description', desc), ('name', 'twitter:image', image)]
+    # image URLs are written exactly as they were (no re-encoding)
+    block = '\n'.join(f'<meta {a}="{k}" content="{v.replace(chr(34), "%22") if k.endswith(":image") else html.escape(v)}">' for a, k, v in tags)
+    if page in NOINDEX: block += '\n<meta name="robots" content="noindex">'
+    s = s.replace('<!-- @head -->', block + '\n<!-- @head -->', 1)
+    if s != s0: open(page, 'w', encoding='utf-8').write(s)
+
+
 if __name__ == '__main__':
     annotate_gallery()
     bundle()
@@ -436,5 +495,6 @@ if __name__ == '__main__':
     for p in PAGES:
         if os.path.exists(p):
             clean_links(p)
+            seo(p)
     sitemap()
     print('built', ', '.join(p for p in PAGES if os.path.exists(p)))

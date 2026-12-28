@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
-Disallow: /checkout.html
-Disallow: /account.html
+Disallow: /checkout
+Disallow: /account
 
 Sitemap: https://yasirugunasinghe.space/sitemap.xml

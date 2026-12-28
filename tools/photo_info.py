@@ -50,7 +50,7 @@ SPECIES = {
  'toque-macaque': dict(name='Toque Macaque', si='රිළවා', sci='Macaca sinica', group='Mammals',
    about='A monkey found only in Sri Lanka, named for the cap of hair that sits on its head like a toque.',
    facts=['It is endemic – found nowhere else on Earth.', 'It lives in noisy troops with a strict social order.', 'Please don’t feed monkeys: it makes them depend on people.']),
- 'tufted-grey-langur': dict(name='Tufted Grey Langur', si='අළු වඳුරා', sci='Semnopithecus priam', group='Mammals',
+ 'tufted-grey-langur': dict(name='Tufted Grey Langur', si='හැලි වඳුරා', sci='Semnopithecus priam', group='Mammals',
    about='A large grey monkey with a dark face, common in Sri Lanka’s dry zone, often seen on the ground near forests and temples.',
    facts=['Langurs are mostly leaf-eaters with a special stomach for tough leaves.', 'They live in troops and keep watch from trees and rocks.']),
  'palm-squirrel': dict(name='Three-striped Palm Squirrel', si='ලේනා', sci='Funambulus palmarum', group='Mammals',
@@ -100,3 +100,17 @@ PHOTOS = {
  'changeable-hawk-eagle-2024': ('The Watcher in the Canopy', 'changeable-hawk-eagle', 'A Changeable Hawk-Eagle among the branches, half hidden by leaves.'),
  'the-morning-catch': ('The Morning Catch', 'common-tailorbird', 'A tailorbird with its morning catch among green leaves.'),
 }
+
+
+# Global IUCN Red List status (checked December 2026). Domestic breeds are not assessed.
+STATUS = {
+ 'red-vented-bulbul': 'Least Concern', 'oriental-magpie-robin': 'Least Concern', 'house-sparrow': 'Least Concern',
+ 'common-myna': 'Least Concern', 'common-tailorbird': 'Least Concern', 'red-wattled-lapwing': 'Least Concern',
+ 'oriental-darter': 'Least Concern', 'muscovy-duck': 'Least Concern (wild population)', 'white-pekin-duck': 'Not assessed (domestic breed)',
+ 'changeable-hawk-eagle': 'Least Concern', 'indian-peafowl': 'Least Concern', 'purple-rumped-sunbird': 'Least Concern',
+ 'toco-toucan': 'Least Concern', 'western-crowned-pigeon': 'Vulnerable', 'toque-macaque': 'Endangered',
+ 'tufted-grey-langur': 'Near Threatened', 'palm-squirrel': 'Least Concern',
+}
+# Not real species entries: shown on the Species Library as a separate astronomy section, or left out (species not identified).
+ASTRONOMY = ['moon', 'orion']
+NOT_IDENTIFIED = ['parakeet']

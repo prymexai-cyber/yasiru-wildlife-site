@@ -1,140 +1,192 @@
 {
-  "_note": "Photo slugs shown on portfolio.html, in order. The photo must also be in the About-page gallery.",
-  "top": [
-    {
-      "slug": "top-red-vented-bulbul-puffed-up",
-      "title": "All Puffed Up",
-      "sub": "Red-vented Bulbul, Sri Lanka",
-      "alt": "A Red-vented Bulbul with its black crest raised and feathers fluffed into a round ball, perched on a cable against soft green and pink bokeh"
-    },
-    {
-      "slug": "top-indian-peahen",
-      "title": "The Quiet Queen",
-      "sub": "Indian Peafowl (peahen)",
-      "alt": "A peahen with a fan-shaped crest and shimmering green neck standing among dry twigs, with green grass behind"
-    },
-    {
-      "slug": "top-toco-toucan",
-      "title": "Toco Toucan",
-      "sub": "Toco Toucan",
-      "alt": "A Toco Toucan with its huge orange and yellow bill and blue eye ring standing on grass, with soft golden bokeh behind"
-    },
-    {
-      "slug": "top-full-moon-lunar-portrait",
-      "title": "Lunar Portrait",
-      "sub": "Full moon, Sri Lanka",
-      "alt": "The full moon against a black sky, its craters and bright crater rays sharply visible"
-    },
-    {
-      "slug": "top-still-waters",
-      "title": "Still Waters",
-      "sub": "White Pekin Duck",
-      "alt": "A white Pekin duck swimming on dark rippling water beside rocks"
-    },
-    {
-      "slug": "top-taking-a-sip",
-      "title": "Taking a Sip",
-      "sub": "Canada Goose",
-      "alt": "A Canada goose dipping its head to drink from green rippling water"
-    },
-    {
-      "slug": "top-bad-hair-day",
-      "title": "Bad Hair Day",
-      "sub": "Toque Macaque, Sri Lanka",
-      "alt": "A Toque Macaque with a swept-back tuft of hair sitting on leaf litter"
-    },
-    {
-      "slug": "top-grey-sentinel",
-      "title": "The Grey Sentinel",
-      "sub": "Tufted Grey Langur, Sri Lanka",
-      "alt": "A Tufted Grey Langur sitting upright on red earth"
-    },
-    {
-      "slug": "top-forest-floor-wanderer",
-      "title": "Forest Floor Wanderer",
-      "sub": "Muscovy Duck, Sri Lanka",
-      "alt": "A white Muscovy duck walking on the forest floor"
-    },
-    {
-      "slug": "top-hidden-hunter",
-      "title": "Hidden Hunter",
-      "sub": "Changeable Hawk-Eagle, Sri Lanka",
-      "alt": "A crested Changeable Hawk-Eagle perched deep among branches"
-    },
-    {
-      "slug": "top-the-sentinel",
-      "title": "The Sentinel",
-      "sub": "Red-wattled Lapwing, Sri Lanka",
-      "alt": "A Red-wattled Lapwing walking across dry ground"
-    },
-    {
-      "slug": "top-morning-watch",
-      "title": "Morning Watch",
-      "sub": "Oriental Magpie-Robin, Sri Lanka",
-      "alt": "An Oriental Magpie-Robin perched on wires against a green background"
-    },
-    {
-      "slug": "top-curious-look",
-      "title": "The Curious Look",
-      "sub": "Red-vented Bulbul, Sri Lanka",
-      "alt": "A Red-vented Bulbul on a black cable with palm leaves behind"
-    },
-    {
-      "slug": "top-crowned-pigeon",
-      "title": "Western Crowned Pigeon",
-      "sub": "Photographed in captivity",
-      "alt": "A crowned pigeon with a lacy crest and red eye standing in grass"
-    },
-    {
-      "slug": "top-the-lookout",
-      "title": "The Lookout",
-      "sub": "Common Myna, Sri Lanka",
-      "alt": "A Common Myna perched on a green ledge looking out"
-    },
-    {
-      "slug": "top-before-the-rain",
-      "title": "Before the Rain",
-      "sub": "Lone dead tree under storm clouds, Sri Lanka",
-      "alt": "A lone dead tree on red earth under dark storm clouds"
-    }
-  ],
-  "2026": [
-    "red-vented-bulbul-puffed-up",
-    {
-      "slug": "indian-peahen",
-      "title": "The Quiet Queen",
-      "sub": "Indian Peafowl (peahen)",
-      "alt": "A peahen with a fan-shaped crest and shimmering green neck standing among dry twigs, with green grass behind"
-    },
-    "toco-toucan",
-    "full-moon-lunar-portrait",
-    "toque-macaque-bad-hair-day",
-    "palm-squirrel-wires",
-    "red-vented-bulbul-curious",
-    "kataragama-wasana-matugama-3",
-    "kataragama-wasana-matugama-1",
-    "kataragama-wasana-matugama-2",
-    "red-vented-bulbul-rain",
-    "oriental-magpie-robin-wire",
-    "oriental-magpie-robin-perch",
-    "muscovy-duck",
-    "orion-night-sky",
-    "house-sparrow-male",
-    "tufted-grey-langur",
-    "common-myna-rooftop",
-    "western-crowned-pigeon",
-    "storm-tree-parakeets",
-    "drowned-trees-storm",
-    "red-wattled-lapwing",
-    "purple-rumped-sunbird-female",
-    "house-sparrow-female",
-    "changeable-hawk-eagle",
-    "oriental-darters-pair",
-    "white-pekin-duck",
-    "toque-macaque",
-    "dimbulagala-mountain-view",
-    "oriental-darter",
-    "changeable-hawk-eagle-2024"
-  ],
-  "2027": []
+ "_note": "Photo slugs shown on portfolio.html, in order. The photo must also be in the About-page gallery. top/2026/2027 are collections; the rest are subject categories.",
+ "top": [
+  {
+   "slug": "top-red-vented-bulbul-puffed-up",
+   "title": "All Puffed Up",
+   "sub": "Red-vented Bulbul, Sri Lanka",
+   "alt": "A Red-vented Bulbul with its black crest raised and feathers fluffed into a round ball, perched on a cable against soft green and pink bokeh"
+  },
+  {
+   "slug": "top-indian-peahen",
+   "title": "The Quiet Queen",
+   "sub": "Indian Peafowl (peahen)",
+   "alt": "A peahen with a fan-shaped crest and shimmering green neck standing among dry twigs, with green grass behind"
+  },
+  {
+   "slug": "top-toco-toucan",
+   "title": "Toco Toucan",
+   "sub": "Toco Toucan",
+   "alt": "A Toco Toucan with its huge orange and yellow bill and blue eye ring standing on grass, with soft golden bokeh behind"
+  },
+  {
+   "slug": "top-full-moon-lunar-portrait",
+   "title": "Lunar Portrait",
+   "sub": "Full moon, Sri Lanka",
+   "alt": "The full moon against a black sky, its craters and bright crater rays sharply visible"
+  },
+  {
+   "slug": "top-still-waters",
+   "title": "Still Waters",
+   "sub": "White Pekin Duck",
+   "alt": "A white Pekin duck swimming on dark rippling water beside rocks"
+  },
+  {
+   "slug": "top-taking-a-sip",
+   "title": "Taking a Sip",
+   "sub": "Canada Goose",
+   "alt": "A Canada goose dipping its head to drink from green rippling water"
+  },
+  {
+   "slug": "top-bad-hair-day",
+   "title": "Bad Hair Day",
+   "sub": "Toque Macaque, Sri Lanka",
+   "alt": "A Toque Macaque with a swept-back tuft of hair sitting on leaf litter"
+  },
+  {
+   "slug": "top-grey-sentinel",
+   "title": "The Grey Sentinel",
+   "sub": "Tufted Grey Langur, Sri Lanka",
+   "alt": "A Tufted Grey Langur sitting upright on red earth"
+  },
+  {
+   "slug": "top-forest-floor-wanderer",
+   "title": "Forest Floor Wanderer",
+   "sub": "Muscovy Duck, Sri Lanka",
+   "alt": "A white Muscovy duck walking on the forest floor"
+  },
+  {
+   "slug": "top-hidden-hunter",
+   "title": "Hidden Hunter",
+   "sub": "Changeable Hawk-Eagle, Sri Lanka",
+   "alt": "A crested Changeable Hawk-Eagle perched deep among branches"
+  },
+  {
+   "slug": "top-the-sentinel",
+   "title": "The Sentinel",
+   "sub": "Red-wattled Lapwing, Sri Lanka",
+   "alt": "A Red-wattled Lapwing walking across dry ground"
+  },
+  {
+   "slug": "top-morning-watch",
+   "title": "Morning Watch",
+   "sub": "Oriental Magpie-Robin, Sri Lanka",
+   "alt": "An Oriental Magpie-Robin perched on wires against a green background"
+  },
+  {
+   "slug": "top-curious-look",
+   "title": "The Curious Look",
+   "sub": "Red-vented Bulbul, Sri Lanka",
+   "alt": "A Red-vented Bulbul on a black cable with palm leaves behind"
+  },
+  {
+   "slug": "top-crowned-pigeon",
+   "title": "Western Crowned Pigeon",
+   "sub": "Photographed in captivity",
+   "alt": "A crowned pigeon with a lacy crest and red eye standing in grass"
+  },
+  {
+   "slug": "top-the-lookout",
+   "title": "The Lookout",
+   "sub": "Common Myna, Sri Lanka",
+   "alt": "A Common Myna perched on a green ledge looking out"
+  },
+  {
+   "slug": "top-before-the-rain",
+   "title": "Before the Rain",
+   "sub": "Lone dead tree under storm clouds, Sri Lanka",
+   "alt": "A lone dead tree on red earth under dark storm clouds"
+  }
+ ],
+ "2026": [
+  "red-vented-bulbul-puffed-up",
+  {
+   "slug": "indian-peahen",
+   "title": "The Quiet Queen",
+   "sub": "Indian Peafowl (peahen)",
+   "alt": "A peahen with a fan-shaped crest and shimmering green neck standing among dry twigs, with green grass behind"
+  },
+  "toco-toucan",
+  "full-moon-lunar-portrait",
+  "toque-macaque-bad-hair-day",
+  "palm-squirrel-wires",
+  "red-vented-bulbul-curious",
+  "kataragama-wasana-matugama-3",
+  "kataragama-wasana-matugama-1",
+  "kataragama-wasana-matugama-2",
+  "red-vented-bulbul-rain",
+  "oriental-magpie-robin-wire",
+  "oriental-magpie-robin-perch",
+  "muscovy-duck",
+  "orion-night-sky",
+  "house-sparrow-male",
+  "tufted-grey-langur",
+  "common-myna-rooftop",
+  "western-crowned-pigeon",
+  "storm-tree-parakeets",
+  "drowned-trees-storm",
+  "red-wattled-lapwing",
+  "purple-rumped-sunbird-female",
+  "house-sparrow-female",
+  "changeable-hawk-eagle",
+  "oriental-darters-pair",
+  "white-pekin-duck",
+  "toque-macaque",
+  "dimbulagala-mountain-view",
+  "oriental-darter",
+  "changeable-hawk-eagle-2024"
+ ],
+ "2027": [],
+ "birds": [
+  "red-vented-bulbul-puffed-up",
+  "indian-peahen",
+  "toco-toucan",
+  "changeable-hawk-eagle",
+  "changeable-hawk-eagle-2024",
+  "red-vented-bulbul-curious",
+  "red-vented-bulbul-rain",
+  "oriental-magpie-robin-wire",
+  "oriental-magpie-robin-perch",
+  "house-sparrow-male",
+  "house-sparrow-female",
+  "common-myna-rooftop",
+  "western-crowned-pigeon",
+  "storm-tree-parakeets",
+  "red-wattled-lapwing",
+  "purple-rumped-sunbird-female",
+  "oriental-darters-pair",
+  "oriental-darter",
+  "muscovy-duck",
+  "white-pekin-duck",
+  "the-morning-catch"
+ ],
+ "mammals": [
+  "toque-macaque-bad-hair-day",
+  "toque-macaque",
+  "tufted-grey-langur",
+  "palm-squirrel-wires"
+ ],
+ "reptiles": [],
+ "insects": [],
+ "behaviour": [
+  "the-morning-catch",
+  "red-vented-bulbul-puffed-up",
+  "oriental-darters-pair",
+  "red-vented-bulbul-rain"
+ ],
+ "landscapes": [
+  "dimbulagala-mountain-view",
+  "drowned-trees-storm",
+  "lone-fisherman",
+  "storm-tree-parakeets"
+ ],
+ "night-sky": [
+  "full-moon-lunar-portrait",
+  "orion-night-sky"
+ ],
+ "culture": [
+  "kataragama-wasana-matugama-3",
+  "kataragama-wasana-matugama-1",
+  "kataragama-wasana-matugama-2"
+ ]
 }

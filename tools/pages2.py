@@ -2,7 +2,7 @@
 Run:  python3 tools/pages2.py && python3 tools/build.py"""
 import html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from photo_info import SPECIES, PHOTOS
+from photo_info import SPECIES, PHOTOS, STATUS, ASTRONOMY, NOT_IDENTIFIED
 
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 SIZES = json.load(open('tools/photo-sizes.json'))
@@ -103,9 +103,6 @@ def item(media, tag, title, text, buttons, status=''):
 
 def books():
     return ''.join([
-        item(BOOK_IMG, 'Volume 1 · 48 pages · Free PDF', 'Hooked on the Wild',
-             'How a hobby became an obsession: my favourite photographs of Sri Lanka’s birds, mammals and night skies, with stories from the field. Free to download and read on any phone or computer.',
-             [('Download free (PDF)', f'{STORE}/free/wildlife-book', 'primary')], 'Free'),
         item(css_cover('red-wattled-lapwing', 'Volume 2', 'Birds of the Island', 'Yasiru Gunasinghe'), 'Volume 2 · In progress', 'Birds of the Island',
              'A closer look at the birds of Sri Lanka, from garden visitors to wetland hunters, with notes on where and how each photograph was made.',
              [('Get notified on WhatsApp', wa('Hello Yasiru, please tell me when Volume 2, Birds of the Island, is ready.'), '')], 'Coming soon'),
@@ -113,6 +110,41 @@ def books():
              'The Moon, the stars and the animals of the night, photographed from Sri Lanka.',
              [('Get notified on WhatsApp', wa('Hello Yasiru, please tell me when Volume 3, After Dark, is ready.'), '')], 'Coming soon'),
     ])
+
+
+def product(cover, kicker, title, lead, facts, buttons, previews, pid):
+    """A product box: cover, details, buttons and a strip of preview pages (open in the lightbox)."""
+    rows = ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in facts)
+    btns = ''.join(f'<a class="btn {c}" href="{h}"' + (' target="_blank" rel="noopener"' if h.startswith('http') else '') + f'>{t}</a>' for t, h, c in buttons)
+    pv = ''.join(f'<button type="button" class="xprod-pv" aria-label="Preview page {n} of {e(title)}"><img src="{src}" alt="{e(title)}: preview page {n}" loading="lazy" decoding="async" data-lightbox="1" data-full="{src}" data-title="{e(title)}" data-sub="Preview, page {n}"></button>' for src, n in previews)
+    return f'''<article class="xprod reveal" id="{pid}">
+  <div class="xprod-cover">{cover}</div>
+  <div class="xprod-info">
+    <span class="xitem-tag">{kicker}</span>
+    <h3>{title}</h3>
+    <p class="xprod-lead">{lead}</p>
+    <dl class="xprod-dl">{rows}</dl>
+    <div class="xitem-btns">{btns}</div>
+  </div>
+  <div class="xprod-pvs"><span class="xprod-pvh">Look inside</span><div class="xprod-pvrow">{pv}</div></div>
+</article>'''
+
+
+def book_product():
+    return product(BOOK_IMG, 'Wildlife Photography Book Series · Volume 1', 'Hooked on the Wild',
+        'How a hobby became an obsession. My favourite photographs of Sri Lanka’s birds, mammals and night skies, with short stories from the field, species notes and the camera settings I use. Free to download and read on any phone, tablet or computer.',
+        [('Published', 'December 2026'), ('Pages', '48'), ('Format', 'PDF, square 21 × 21 cm'), ('Language', 'English'), ('Chapters', '6, plus field tips and an index'), ('Price', 'Free')],
+        [('Download free (PDF)', f'{STORE}/free/wildlife-book', 'primary'), ('Ask about a printed copy', wa('Hello Yasiru, I would like to ask about a printed copy of Hooked on the Wild.'), '')],
+        [(f'assets/previews/book-p{n:02d}.webp', n) for n in (1, 3, 4, 9, 25, 41)], 'hooked-on-the-wild')
+
+
+def calendar_product():
+    cal = '<img src="assets/photos/calendar-2027-cover.webp" srcset="assets/photos/calendar-2027-cover-500.webp 500w, assets/photos/calendar-2027-cover.webp 990w" sizes="(max-width: 700px) 80vw, 340px" alt="Cover of the 2027 wildlife calendar by Yasiru Gunasinghe" loading="lazy" decoding="async">'
+    return product(cal, 'Wildlife Calendar · 2027', 'Wildlife &amp; Birds of the Year 2027',
+        'Twelve of my favourite photographs with moon phases. The International edition marks world wildlife and nature days; the Sri Lankan edition marks all public and Poya holidays. Print it at home or at any print shop.',
+        [('Published', 'December 2026'), ('Pages', '15 (cover, 12 months, about and back)'), ('Format', 'PDF, A3 portrait, prints well on A4'), ('Editions', 'International · Sri Lankan'), ('Language', 'English'), ('Price', 'Free')],
+        [('International edition (PDF)', f'{STORE}/free/calendar-2027-world', 'primary'), ('Sri Lankan edition (PDF)', f'{STORE}/free/calendar-2027', '')],
+        [(f'assets/previews/calendar-p{n:02d}.webp', n) for n in (1, 3, 6, 15)], 'calendar-2027')
 
 
 def calendars():
@@ -150,15 +182,36 @@ def magazine():
                 [('Get notified on WhatsApp', wa('Hello Yasiru, please tell me when Wild Lanka Magazine Issue 01 is ready.'), 'primary')], 'Coming soon')
 
 
+def buying_guide():
+    return f'''<section class="xbox" id="buying-guide"><div class="wrap">
+  {head('BUYING GUIDE', 'Digital file or <em>fine art print?</em>', 'Every photograph in the shop comes in two forms. Choose what suits you.')}
+  <div class="xcards">
+    <div class="xcard glass reveal"><span class="xitem-tag">Digital photography</span><h3>Full-resolution digital file</h3><p>The clean original file, without the watermark, delivered by email and in My account as soon as your payment is confirmed. Print it at any size for your home, or use it as a wallpaper.</p><ul class="xticks"><li>Instant delivery after payment</li><li>Full resolution, no watermark</li><li>Personal licence included</li></ul></div>
+    <div class="xcard glass reveal"><span class="xitem-tag">Fine art prints</span><h3>Unframed A4 print</h3><p>A4 (21 × 29.7 cm), in colour or black &amp; white, printed to order and sent unframed in a protective sleeve with tracking. Larger sizes (A3 and A2) are coming soon.</p><ul class="xticks"><li>Domex in Sri Lanka, DHL Express worldwide</li><li>Delivery charge shown at checkout</li><li>Damaged prints replaced free</li></ul></div>
+  </div>
+  <div class="xlic reveal">
+    <h3>Personal use or commercial use?</h3>
+    <div class="xlic-grid">
+      <div><span class="xitem-tag">Personal licence · included</span><ul class="xticks"><li>Print and display at home or in your office</li><li>Wallpaper or screensaver on your own devices</li><li>Give a print as a personal gift</li><li>Not for resale, products, advertising or business promotion</li></ul></div>
+      <div><span class="xitem-tag">Commercial licence · on request</span><ul class="xticks"><li>Business websites, brochures and social media</li><li>Magazines, newspapers and blog articles</li><li>Products and advertising, with exclusive use available</li><li>Reduced rates for conservation and education</li></ul></div>
+    </div>
+    <div class="xitem-btns"><a class="btn" href="licensing.html">Read the licence terms</a><a class="btn" href="shipping-returns.html">Shipping &amp; returns</a><a class="btn" href="refund-policy.html">Refund policy</a><a class="btn primary" href="contact.html#message">Ask about a commercial licence</a></div>
+  </div>
+</div></section>'''
+
+
 # ---------------------------------------------------------------- shop.html: the four boxes
 def shop_boxes():
     s = open('shop.html', encoding='utf-8').read()
     tabs = '''<nav class="xtabs" aria-label="Shop sections"><a href="#photos">Photos</a><a href="#books">Wildlife Photography Books</a><a href="#postcards">Wildlife Postcards</a><a href="#magazine">Wildlife Magazine</a></nav>'''
     pc_static = ''.join(f'<figure class="xpc">{pc_img(k, t)}<figcaption>{t}<small>US$2 · printable</small></figcaption></figure>' for k, t in PAID_PC)
     rest = f'''<!-- @shop-boxes -->
+{buying_guide()}
 <section class="xbox" id="books"><div class="wrap">
   {head('WILDLIFE PHOTOGRAPHY BOOKS', 'The book <em>series.</em>', 'Photo books you can read on any phone or computer. Volume 1 is free.')}
-  <div class="xitems">{books()}</div>
+  {book_product()}
+  <h3 class="xsub">Next in the series</h3>
+  <div class="xitems xitems-two">{books()}</div>
 </div></section>
 <section class="xbox" id="postcards"><div class="wrap">
   {head('WILDLIFE POSTCARD COLLECTION', 'Send the <em>wild.</em>', 'Postcards I designed from my own photographs. Four are free; the rest are US$2 each as printable files.')}
@@ -187,46 +240,56 @@ def shop_boxes():
 def species():
     groups = {}
     for k, sp in SPECIES.items():
-        groups.setdefault(sp['group'], []).append(k)
-    order = ['Birds', 'Birds of the world', 'Mammals', 'Night sky']
+        if k in NOT_IDENTIFIED: continue
+        groups.setdefault('Astronomy' if k in ASTRONOMY else sp['group'], []).append(k)
+    order = ['Birds', 'Birds of the world', 'Mammals', 'Astronomy']
     blurbs = {'Birds': 'Birds I have photographed in Sri Lanka, from garden visitors to forest eagles.',
               'Birds of the world': 'Birds from other parts of the world that I photographed in Sri Lanka.',
               'Mammals': 'Monkeys and squirrels that share our forests, villages and gardens.',
-              'Night sky': 'The Moon and the stars, photographed from Sri Lanka.'}
-    ids = {'Birds': 'birds', 'Birds of the world': 'world-birds', 'Mammals': 'mammals', 'Night sky': 'night-sky'}
-    jump = ''.join(f'<a href="#{ids[g]}">{g} <span>{len(groups[g])}</span></a>' for g in order if g in groups)
+              'Astronomy': 'Not species, but part of nature too: the Moon and the stars, photographed from Sri Lanka.'}
+    titles = {'Astronomy': 'Night Sky &amp; Astronomy'}
+    ids = {'Birds': 'birds', 'Birds of the world': 'world-birds', 'Mammals': 'mammals', 'Astronomy': 'astronomy'}
+    n_species = sum(len(v) for g, v in groups.items() if g != 'Astronomy')
+    jump = ''.join(f'<a href="#{ids[g]}">{titles.get(g, g)} <span>{len(groups[g])}</span></a>' for g in order if g in groups)
     body = [f'<div class="wrap"><nav class="xtabs" aria-label="Groups">{jump}</nav></div>']
     for g in order:
         if g not in groups: continue
         cards = []
         for k in groups[g]:
             sp = SPECIES[k]
-            photos = [s for s, p in PHOTOS.items() if p[1] == k]
+            photos = [x for x, p in PHOTOS.items() if p[1] == k]
             facts = ''.join(f'<li>{e(f)}</li>' for f in sp['facts'])
-            more = ''.join(f'<li><button type="button" class="xsp-thumb" data-open-photo="{s}">{e(PHOTOS[s][0])}</button></li>' for s in photos[1:])
+            st = STATUS.get(k)
+            cls = {'Least Concern': 'lc', 'Near Threatened': 'nt', 'Vulnerable': 'vu', 'Endangered': 'en'}.get(st.split(' (')[0] if st else '', 'na')
+            rows = ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in [
+                ('English name', e(sp['name'])),
+                ('Scientific name', f'<i>{e(sp["sci"])}</i>' if sp['sci'] else ''),
+                ('Sinhala name', f'<span lang="si">{sp["si"]}</span>' if sp['si'] else '<span class="xsp-na">Not listed yet</span>'),
+                ('IUCN status', f'<span class="xst xst-{cls}">{e(st)}</span>' if st else ''),
+            ] if b)
             cards.append(f'''<article class="xsp reveal" id="{k}">
   <div class="xsp-media protected">{img(photos[0], f"{sp['name']} photographed by Yasiru Gunasinghe", '(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw')}</div>
   <div class="xsp-body">
     <h3>{e(sp['name'])}</h3>
-    <p class="xsp-names">{f'<span lang="si">{sp["si"]}</span> · ' if sp['si'] else ''}<i>{e(sp['sci'])}</i></p>
+    {f'<dl class="xsp-dl">{rows}</dl>' if g != 'Astronomy' else ''}
     <p>{e(sp['about'])}</p>
     <ul class="xsp-facts">{facts}</ul>
     <p class="xsp-photo">In my photo: <b>{e(PHOTOS[photos[0]][0])}</b>. {e(PHOTOS[photos[0]][2])}</p>
-    {f'<p class="xsp-more">More photos: {", ".join(e(PHOTOS[s][0]) for s in photos[1:])}</p>' if photos[1:] else ''}
+    {f'<p class="xsp-more">More photos: {", ".join(e(PHOTOS[x][0]) for x in photos[1:])}</p>' if photos[1:] else ''}
   </div>
 </article>''')
-        body.append(f'<section class="xbox" id="{ids[g]}"><div class="wrap">{head(g.upper(), e(g), blurbs[g])}<div class="xsp-grid">{"".join(cards)}</div></div></section>')
-    body.append(f'<section class="xbox"><div class="wrap"><div class="xcta glass reveal"><h2>Want one of these on your wall?</h2><p>Every photograph here is in the shop as a full-resolution file or an A4 print.</p><a class="btn primary" href="shop.html">Visit the shop</a></div></div></section>')
-    page('species.html', 'Species Library', 'The animals, birds and night skies in Yasiru Gunasinghe’s photographs: names in English, Sinhala and Latin, short notes and facts.',
-         banner('oriental-magpie-robin-perch', 'Species Library', 'Meet the <em>wild.</em>', f'{len(SPECIES)} species from my photographs, with their names in English, Sinhala and Latin, and a few things worth knowing about each.', '60% 45%'),
+        body.append(f'<section class="xbox" id="{ids[g]}"><div class="wrap">{head(g.upper(), titles.get(g, e(g)), blurbs[g])}<div class="xsp-grid">{"".join(cards)}</div></div></section>')
+    body.append('<section class="xbox"><div class="wrap"><p class="xnote">Conservation status is the global IUCN Red List category, checked in December 2026. Sinhala names are added only where I am sure of them.</p><div class="xcta glass reveal"><h2>Want one of these on your wall?</h2><p>Every photograph here is in the shop as a full-resolution file or an A4 print.</p><a class="btn primary" href="shop.html">Visit the shop</a></div></div></section>')
+    page('species.html', 'Species Library', 'The wild species in Yasiru Gunasinghe’s photographs, with English, Sinhala and scientific names, IUCN conservation status and facts.',
+         banner('oriental-magpie-robin-perch', 'Species Library', 'Meet the <em>wild.</em>', f'{n_species} species from my photographs, with their English, Sinhala and scientific names, conservation status and a few things worth knowing.', '60% 45%'),
          '\n'.join(body), og='oriental-magpie-robin-perch')
 
 
 # ---------------------------------------------------------------- publications.html
 def publications():
     body = f'''<div class="wrap"><nav class="xtabs" aria-label="Publications"><a href="#books">Book series</a><a href="#calendars">Calendars</a><a href="#postcards">Postcards</a><a href="#magazine">Magazine</a></nav></div>
-<section class="xbox" id="books"><div class="wrap">{head('WILDLIFE PHOTOGRAPHY BOOK SERIES', 'Books', 'A series of photo books about Sri Lanka’s wildlife. Volume 1 is out now and free.')}<div class="xitems">{books()}</div></div></section>
-<section class="xbox" id="calendars"><div class="wrap">{head('CALENDARS', 'Calendars', 'A new wildlife calendar every year, free to print.')}<div class="xitems xitems-one">{calendars()}</div></div></section>
+<section class="xbox" id="books"><div class="wrap">{head('WILDLIFE PHOTOGRAPHY BOOK SERIES', 'Books', 'A series of photo books about Sri Lanka’s wildlife. Volume 1 is out now and free.')}{book_product()}<h3 class="xsub">Next in the series</h3><div class="xitems xitems-two">{books()}</div></div></section>
+<section class="xbox" id="calendars"><div class="wrap">{head('CALENDARS', 'Calendars', 'A new wildlife calendar every year, free to print.')}{calendar_product()}</div></section>
 <section class="xbox" id="postcards"><div class="wrap">{head('WILDLIFE POSTCARD COLLECTION', 'Postcards', 'Designed from my own photographs.')}{postcards()}</div></section>
 <section class="xbox" id="magazine"><div class="wrap">{head('WILDLIFE MAGAZINE', 'Magazine', '')}<div class="xitems xitems-one">{magazine()}</div></div></section>'''
     page('publications.html', 'Publications: Books, Calendars & Postcards', 'Wildlife photo books, free calendars, postcards and the Wild Lanka magazine by Sri Lankan wildlife photographer Yasiru Gunasinghe.',
@@ -255,17 +318,30 @@ def conservation():
 
 # ---------------------------------------------------------------- awards.html
 def awards():
-    rows = [
-        ('2026', 'Wildlife photo book published', '“Hooked on the Wild”, a 48-page photo book, released free online in December 2026.'),
-        ('2026', 'Free wildlife calendar 2027', 'A printable calendar in International and Sri Lankan editions.'),
-        ('Member', 'Wildlife &amp; Nature Protection Society of Sri Lanka', 'Membership number 14290.'),
-        ('Online', 'Work shared worldwide', 'Photographs published on Behance, Flickr, 500px, Instagram, Facebook and YouTube.'),
-    ]
-    tl = ''.join(f'<li class="reveal"><span class="xtl-y">{y}</span><div><h3>{t}</h3><p>{p}</p></div></li>' for y, t, p in rows)
-    body = f'''<section class="xbox"><div class="wrap">{head('AWARDS &amp; RECOGNITION', 'Milestones', 'Competition results and awards will be listed here as they come. These are the milestones so far.')}<ol class="xtl">{tl}</ol></div></section>
-<section class="xbox"><div class="wrap"><div class="xcta glass reveal"><h2>Organising a competition or exhibition?</h2><p>I would love to take part. Send me the details.</p><a class="btn primary" href="contact.html">Contact me</a></div></div></section>'''
-    page('awards.html', 'Awards & Recognition', 'Milestones, memberships and recognition for Sri Lankan wildlife photographer Yasiru Gunasinghe.',
-         banner('changeable-hawk-eagle-2024', 'Awards', 'Milestones <em>so far.</em>', 'A young photographer’s path, one photograph at a time.'),
+    def sec(id_, eyebrow, title, intro, rows, empty=''):
+        tl = ''.join(f'<li class="reveal"><span class="xtl-y">{y}</span><div><h3>{t}</h3><p>{p}</p></div></li>' for y, t, p in rows)
+        inner = f'<ol class="xtl">{tl}</ol>' if rows else f'<div class="xempty reveal"><p>{empty}</p></div>'
+        return f'<section class="xbox" id="{id_}"><div class="wrap">{head(eyebrow, title, intro)}{inner}</div></section>'
+    jump = '<div class="wrap"><nav class="xtabs" aria-label="Sections"><a href="#photography-awards">Photography awards</a><a href="#publications">Publications</a><a href="#memberships">Memberships</a><a href="#exhibitions">Exhibitions</a><a href="#milestones">Milestones</a></nav></div>'
+    body = jump + sec('photography-awards', 'PHOTOGRAPHY AWARDS', 'Photography <em>awards.</em>', 'Awards from photography competitions.', [],
+                      'No competition awards yet. Results will be listed here, with the competition name and year, as they come.') + \
+        sec('publications', 'PUBLICATIONS', 'Published <em>work.</em>', 'Books and printed work I have created and published.', [
+            ('Dec 2026', 'Hooked on the Wild', 'Wildlife photography book, Volume 1. 48 pages, published free online. <a href="publications.html#books">See the book</a>'),
+            ('Dec 2026', 'Wildlife &amp; Birds of the Year 2027', 'Printable wildlife calendar in International and Sri Lankan editions. <a href="publications.html#calendars">See the calendar</a>'),
+            ('Dec 2026', 'Wildlife Postcard Collection', 'Eight postcards designed from my photographs; four free. <a href="publications.html#postcards">See the postcards</a>'),
+        ]) + \
+        sec('memberships', 'MEMBERSHIPS', 'Member<em>ships.</em>', '', [
+            ('Member', 'Wildlife &amp; Nature Protection Society of Sri Lanka (WNPS)', 'Membership number 14290.'),
+        ]) + \
+        sec('exhibitions', 'EXHIBITIONS', 'Exhi<em>bitions.</em>', 'Exhibitions where my photographs have been shown.', [],
+            'No exhibitions yet. If you are organising one, <a href="contact.html#message">I would love to hear from you</a>.') + \
+        sec('milestones', 'PROFESSIONAL MILESTONES', 'Mile<em>stones.</em>', '', [
+            ('2026', 'Online shop opened', 'Full-resolution digital files and A4 prints available to buyers worldwide.'),
+            ('2026', 'Portfolio published worldwide', 'Photographs shared on Behance, Flickr, 500px, Instagram, Facebook, Threads, TikTok and YouTube.'),
+        ]) + \
+        '<section class="xbox"><div class="wrap"><div class="xcta glass reveal"><h2>Organising a competition or exhibition?</h2><p>I would love to take part. Send me the details.</p><a class="btn primary" href="contact.html#message">Contact me</a></div></div></section>'
+    page('awards.html', 'Awards & Achievements', 'Photography awards, publications, memberships, exhibitions and milestones of Sri Lankan wildlife photographer Yasiru Gunasinghe.',
+         banner('changeable-hawk-eagle-2024', 'Awards &amp; Achievements', 'Milestones <em>so far.</em>', 'A young photographer’s path, one photograph at a time. Only real results are listed here.'),
          body, og='changeable-hawk-eagle-2024')
 
 
