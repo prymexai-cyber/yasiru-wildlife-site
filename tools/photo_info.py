@@ -66,6 +66,7 @@ SPECIES = {
 
 # slug -> (display title, species key or None, description)
 PHOTOS = {
+    'red-vented-bulbul-ruffled': ('Ruffled', 'red-vented-bulbul', 'A Red-vented Bulbul in side profile, crest up and feathers ruffled by the breeze, gripping a black cable. The soft green and coral bokeh comes from the garden and a red roof behind.'),
  'red-vented-bulbul-puffed-up': ('All Puffed Up', 'red-vented-bulbul', 'A Red-vented Bulbul fluffed into a perfect ball of feathers, crest raised, giving the camera a long sideways look from a cable. Soft green and pink bokeh keeps all the attention on the bird.'),
  'indian-peahen': ('The Quiet Queen', 'indian-peafowl', 'A peahen standing among dry twigs, her fan-shaped crest raised and her neck shimmering emerald green in soft light. Without the male’s train, her beauty is quieter – and just as striking.'),
  'toco-toucan': ('Toco Toucan', 'toco-toucan', 'A Toco Toucan with its huge orange-and-yellow bill and bright blue eye ring, standing on grass with warm golden bokeh behind.'),
