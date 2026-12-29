@@ -2,6 +2,11 @@
 Used by the gallery lightbox, the shop (photo details) and the Species Library page."""
 
 SPECIES = {
+    'oriental-garden-lizard': dict(name='Oriental Garden Lizard', si='කටුස්සා', sci='Calotes versicolor', group='Reptiles',
+        about='The most familiar lizard in Sri Lankan gardens, hedges and village trees. It sits still on trunks and fences, waiting to catch insects.',
+        facts=['Males get a bright red throat in the breeding season, which earned it the Sri Lankan nickname “bloodsucker”.',
+               'It is harmless to people and eats insects such as flies, grasshoppers and beetles.',
+               'It can change its colour, from dull brown to bright orange and red.']),
  'red-vented-bulbul': dict(name='Red-vented Bulbul', si='කොණ්ඩ කුරුල්ලා', sci='Pycnonotus cafer', group='Birds',
    about='A bold, noisy garden bird with a black crested head and a bright red patch under the tail. One of the most common birds around Sri Lankan homes, it eats fruit, nectar and insects.',
    facts=['The red patch under the tail gives it its name.', 'It fluffs its feathers into a ball to keep warm or while resting.', 'Outside its home range it has spread to many islands, where it is treated as an invasive species.']),
@@ -66,6 +71,7 @@ SPECIES = {
 
 # slug -> (display title, species key or None, description)
 PHOTOS = {
+    'oriental-garden-lizard': ('Hanging Around', 'oriental-garden-lizard', 'An Oriental Garden Lizard hanging head-down on a tree trunk, its long orange tail pointing straight up and its reddish throat just touching a green leaf. Males turn bright red at the throat in the breeding season, which is why this lizard is called the “bloodsucker” in Sri Lanka.'),
     'red-vented-bulbul-ruffled': ('Ruffled', 'red-vented-bulbul', 'A Red-vented Bulbul in side profile, crest up and feathers ruffled by the breeze, gripping a black cable. The soft green and coral bokeh comes from the garden and a red roof behind.'),
  'red-vented-bulbul-puffed-up': ('All Puffed Up', 'red-vented-bulbul', 'A Red-vented Bulbul fluffed into a perfect ball of feathers, crest raised, giving the camera a long sideways look from a cable. Soft green and pink bokeh keeps all the attention on the bird.'),
  'indian-peahen': ('The Quiet Queen', 'indian-peafowl', 'A peahen standing among dry twigs, her fan-shaped crest raised and her neck shimmering emerald green in soft light. Without the male’s train, her beauty is quieter – and just as striking.'),
@@ -105,6 +111,7 @@ PHOTOS = {
 
 # Global IUCN Red List status (checked December 2026). Domestic breeds are not assessed.
 STATUS = {
+ 'oriental-garden-lizard': 'Least Concern',
  'red-vented-bulbul': 'Least Concern', 'oriental-magpie-robin': 'Least Concern', 'house-sparrow': 'Least Concern',
  'common-myna': 'Least Concern', 'common-tailorbird': 'Least Concern', 'red-wattled-lapwing': 'Least Concern',
  'oriental-darter': 'Least Concern', 'muscovy-duck': 'Least Concern (wild population)', 'white-pekin-duck': 'Not assessed (domestic breed)',

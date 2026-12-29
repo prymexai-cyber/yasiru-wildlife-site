@@ -242,13 +242,14 @@ def species():
     for k, sp in SPECIES.items():
         if k in NOT_IDENTIFIED: continue
         groups.setdefault('Astronomy' if k in ASTRONOMY else sp['group'], []).append(k)
-    order = ['Birds', 'Birds of the world', 'Mammals', 'Astronomy']
+    order = ['Birds', 'Birds of the world', 'Mammals', 'Reptiles', 'Astronomy']
     blurbs = {'Birds': 'Birds I have photographed in Sri Lanka, from garden visitors to forest eagles.',
               'Birds of the world': 'Birds from other parts of the world that I photographed in Sri Lanka.',
               'Mammals': 'Monkeys and squirrels that share our forests, villages and gardens.',
+              'Reptiles': 'Lizards from Sri Lankan gardens and forests.',
               'Astronomy': 'Not species, but part of nature too: the Moon and the stars, photographed from Sri Lanka.'}
     titles = {'Astronomy': 'Night Sky &amp; Astronomy'}
-    ids = {'Birds': 'birds', 'Birds of the world': 'world-birds', 'Mammals': 'mammals', 'Astronomy': 'astronomy'}
+    ids = {'Birds': 'birds', 'Birds of the world': 'world-birds', 'Mammals': 'mammals', 'Reptiles': 'reptiles', 'Astronomy': 'astronomy'}
     n_species = sum(len(v) for g, v in groups.items() if g != 'Astronomy')
     jump = ''.join(f'<a href="#{ids[g]}">{titles.get(g, g)} <span>{len(groups[g])}</span></a>' for g in order if g in groups)
     body = [f'<div class="wrap"><nav class="xtabs" aria-label="Groups">{jump}</nav></div>']

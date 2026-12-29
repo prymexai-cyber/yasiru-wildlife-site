@@ -20,6 +20,12 @@
    "alt": "A Red-vented Bulbul in side profile with its black crest up and feathers ruffled, gripping a black cable above soft green and pink bokeh"
   },
   {
+   "slug": "top-oriental-garden-lizard",
+   "title": "Hanging Around",
+   "sub": "Oriental Garden Lizard, Sri Lanka",
+   "alt": "An Oriental Garden Lizard clinging head-down to a tree trunk, its long orange tail pointing up and its reddish throat beside a green leaf"
+  },
+  {
    "slug": "top-toco-toucan",
    "title": "Toco Toucan",
    "sub": "Toco Toucan",
@@ -112,6 +118,7 @@
    "sub": "Indian Peafowl (peahen)",
    "alt": "A peahen with a fan-shaped crest and shimmering green neck standing among dry twigs, with green grass behind"
   },
+  "oriental-garden-lizard",
   "toco-toucan",
   "red-vented-bulbul-ruffled",
   "full-moon-lunar-portrait",
@@ -148,7 +155,6 @@
   "red-vented-bulbul-puffed-up",
   "indian-peahen",
   "toco-toucan",
-  "red-vented-bulbul-ruffled",
   "changeable-hawk-eagle",
   "changeable-hawk-eagle-2024",
   "red-vented-bulbul-curious",
@@ -174,7 +180,9 @@
   "tufted-grey-langur",
   "palm-squirrel-wires"
  ],
- "reptiles": [],
+ "reptiles": [
+  "oriental-garden-lizard"
+ ],
  "insects": [],
  "behaviour": [
   "the-morning-catch",

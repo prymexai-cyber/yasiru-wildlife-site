@@ -10,7 +10,7 @@ CATS = [
    'red-wattled-lapwing', 'purple-rumped-sunbird-female', 'oriental-darters-pair', 'oriental-darter', 'muscovy-duck', 'white-pekin-duck', 'the-morning-catch']),
  ('mammals', 'Wild Mammals', 'Monkeys and squirrels that share our forests, villages and gardens.', 'tufted-grey-langur',
   ['toque-macaque-bad-hair-day', 'toque-macaque', 'tufted-grey-langur', 'palm-squirrel-wires']),
- ('reptiles', 'Reptiles & Amphibians', 'Lizards, snakes, frogs and more.', None, []),
+ ('reptiles', 'Reptiles & Amphibians', 'Lizards, snakes, frogs and more.', 'oriental-garden-lizard', ['oriental-garden-lizard']),
  ('insects', 'Butterflies & Insects', 'Butterflies, dragonflies and the small life of the forest.', None, []),
  ('behaviour', 'Wildlife Behaviour', 'Moments that show how animals live: feeding, resting and keeping warm.', 'the-morning-catch',
   ['the-morning-catch', 'red-vented-bulbul-puffed-up', 'oriental-darters-pair', 'red-vented-bulbul-rain']),
