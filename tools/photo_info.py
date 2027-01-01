@@ -2,6 +2,11 @@
 Used by the gallery lightbox, the shop (photo details) and the Species Library page."""
 
 SPECIES = {
+    'brown-headed-barbet': dict(name='Brown-headed Barbet', si='පොලොස් කොට්ටෝරුවා', sci='Psilopogon zeylanicus', group='Birds',
+        about='A chunky green bird with a streaky brown head, a bare yellow-orange patch around the eye and a heavy pinkish-red bill. It is the largest barbet in peninsular India and Sri Lanka, and lives in forests, gardens and village trees.',
+        facts=['Barbets are named after the bristles that fringe their heavy bills – you can see them in this photo.',
+               'Its loud call, a repeated “kutroo… kutroo… kutroo”, is often answered by other barbets.',
+               'It is a cousin of the toucans.']),
     'oriental-garden-lizard': dict(name='Oriental Garden Lizard', si='කටුස්සා', sci='Calotes versicolor', group='Reptiles',
         about='The most familiar lizard in Sri Lankan gardens, hedges and village trees. It sits still on trunks and fences, waiting to catch insects.',
         facts=['Males get a bright red throat in the breeding season, which earned it the Sri Lankan nickname “bloodsucker”.',
@@ -71,6 +76,7 @@ SPECIES = {
 
 # slug -> (display title, species key or None, description)
 PHOTOS = {
+    'brown-headed-barbet': ('Green Whiskers', 'brown-headed-barbet', 'A Brown-headed Barbet perched on a cable, its green feathers glowing against a soft grey background. Look closely and you can see the stiff bristles around its heavy pink bill – the “beard” that gives barbets their name.'),
     'oriental-garden-lizard': ('Hanging Around', 'oriental-garden-lizard', 'An Oriental Garden Lizard hanging head-down on a tree trunk, its long orange tail pointing straight up and its reddish throat just touching a green leaf. Males turn bright red at the throat in the breeding season, which is why this lizard is called the “bloodsucker” in Sri Lanka.'),
     'red-vented-bulbul-ruffled': ('Ruffled', 'red-vented-bulbul', 'A Red-vented Bulbul in side profile, crest up and feathers ruffled by the breeze, gripping a black cable. The soft green and coral bokeh comes from the garden and a red roof behind.'),
  'red-vented-bulbul-puffed-up': ('All Puffed Up', 'red-vented-bulbul', 'A Red-vented Bulbul fluffed into a perfect ball of feathers, crest raised, giving the camera a long sideways look from a cable. Soft green and pink bokeh keeps all the attention on the bird.'),
@@ -111,6 +117,7 @@ PHOTOS = {
 
 # Global IUCN Red List status (checked December 2026). Domestic breeds are not assessed.
 STATUS = {
+ 'brown-headed-barbet': 'Least Concern',
  'oriental-garden-lizard': 'Least Concern',
  'red-vented-bulbul': 'Least Concern', 'oriental-magpie-robin': 'Least Concern', 'house-sparrow': 'Least Concern',
  'common-myna': 'Least Concern', 'common-tailorbird': 'Least Concern', 'red-wattled-lapwing': 'Least Concern',

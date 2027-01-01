@@ -2,6 +2,12 @@
  "_note": "Photo slugs shown on portfolio.html, in order. The photo must also be in the About-page gallery. top/2026/2027 are collections; the rest are subject categories.",
  "top": [
   {
+   "slug": "top-brown-headed-barbet",
+   "title": "Green Whiskers",
+   "sub": "Brown-headed Barbet, Sri Lanka",
+   "alt": "A Brown-headed Barbet with green feathers, a streaky brown head, a yellow eye patch and a heavy pink bill, perched on a black cable against a soft grey background"
+  },
+  {
    "slug": "top-red-vented-bulbul-puffed-up",
    "title": "All Puffed Up",
    "sub": "Red-vented Bulbul, Sri Lanka",
@@ -150,8 +156,11 @@
   "oriental-darter",
   "changeable-hawk-eagle-2024"
  ],
- "2027": [],
+ "2027": [
+  "brown-headed-barbet"
+ ],
  "birds": [
+  "brown-headed-barbet",
   "red-vented-bulbul-puffed-up",
   "indian-peahen",
   "toco-toucan",
