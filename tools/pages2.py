@@ -138,6 +138,17 @@ def book_product():
         [(f'assets/previews/book-p{n:02d}.webp', n) for n in (1, 3, 4, 9, 25, 41)], 'hooked-on-the-wild')
 
 
+DIARY_IMG = '<img src="assets/photos/wild-diary-2026-cover.webp" srcset="assets/photos/wild-diary-2026-cover-480.webp 480w, assets/photos/wild-diary-2026-cover.webp 1200w" sizes="(max-width: 700px) 90vw, 360px" alt="Cover of Wild Diary 2026 by Yasiru Gunasinghe" loading="lazy" decoding="async">'
+
+
+def diary_product():
+    return product(DIARY_IMG, 'Wild Diary · 2026', 'Wild Diary 2026',
+        'My year in wildlife. Eighteen of my top photographs from 2026, each on its own page beside notes on the animal: its name in English, Sinhala and Latin, whether it is endemic, native or from abroad, its conservation status, and the story behind the picture. A bonus page opens 2027. Free to download.',
+        [('Published', 'January 2027'), ('Pages', '22'), ('Format', 'PDF, landscape A4'), ('Language', 'English, with Sinhala names'), ('Species', '18 from 2026, plus a bonus page for 2027'), ('Price', 'Free')],
+        [('Download free (PDF)', f'{STORE}/free/wild-diary-2026', 'primary')],
+        [(f'assets/previews/diary-p{n:02d}.webp', n) for n in (1, 2, 3, 8, 21, 22)], 'wild-diary-2026')
+
+
 def calendar_product():
     cal = '<img src="assets/photos/calendar-2027-cover.webp" srcset="assets/photos/calendar-2027-cover-500.webp 500w, assets/photos/calendar-2027-cover.webp 990w" sizes="(max-width: 700px) 80vw, 340px" alt="Cover of the 2027 wildlife calendar by Yasiru Gunasinghe" loading="lazy" decoding="async">'
     return product(cal, 'Wildlife Calendar · 2027', 'Wildlife &amp; Birds of the Year 2027',
@@ -209,7 +220,7 @@ def shop_boxes():
 {buying_guide()}
 <section class="xbox" id="books"><div class="wrap">
   {head('WILDLIFE PHOTOGRAPHY BOOKS', 'The book <em>series.</em>', 'Photo books you can read on any phone or computer. Volume 1 is free.')}
-  {book_product()}
+  {book_product()}{diary_product()}
   <h3 class="xsub">Next in the series</h3>
   <div class="xitems xitems-two">{books()}</div>
 </div></section>
@@ -289,7 +300,7 @@ def species():
 # ---------------------------------------------------------------- publications.html
 def publications():
     body = f'''<div class="wrap"><nav class="xtabs" aria-label="Publications"><a href="#books">Book series</a><a href="#calendars">Calendars</a><a href="#postcards">Postcards</a><a href="#magazine">Magazine</a></nav></div>
-<section class="xbox" id="books"><div class="wrap">{head('WILDLIFE PHOTOGRAPHY BOOK SERIES', 'Books', 'A series of photo books about Sri Lanka’s wildlife. Volume 1 is out now and free.')}{book_product()}<h3 class="xsub">Next in the series</h3><div class="xitems xitems-two">{books()}</div></div></section>
+<section class="xbox" id="books"><div class="wrap">{head('WILDLIFE PHOTOGRAPHY BOOK SERIES', 'Books', 'A series of photo books about Sri Lanka’s wildlife. Volume 1 and the Wild Diary 2026 are out now and free.')}{book_product()}{diary_product()}<h3 class="xsub">Next in the series</h3><div class="xitems xitems-two">{books()}</div></div></section>
 <section class="xbox" id="calendars"><div class="wrap">{head('CALENDARS', 'Calendars', 'A new wildlife calendar every year, free to print.')}{calendar_product()}</div></section>
 <section class="xbox" id="postcards"><div class="wrap">{head('WILDLIFE POSTCARD COLLECTION', 'Postcards', 'Designed from my own photographs.')}{postcards()}</div></section>
 <section class="xbox" id="magazine"><div class="wrap">{head('WILDLIFE MAGAZINE', 'Magazine', '')}<div class="xitems xitems-one">{magazine()}</div></div></section>'''
